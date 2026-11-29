@@ -12,11 +12,12 @@ Work is the product; Catamorphic is the open-source framework it is built on. Bo
 - License: Apache-2.0
 - Price: free; no account, subscription or hosted service required
 - Platform: macOS 13 or newer on Apple silicon (desktop); a mobile web companion; the Work server, a library composed into your own deployment
+- Releases: Preview only so far. Every release is a pre-release, and Stable has not been published yet.
 - Install: `brew install --cask opencx-labs/tap/work@alpha`, or the DMG on https://github.com/opencx-labs/catamorphic/releases
 - AI: your own Claude Code or Codex account, your own Hermes Agent, or API keys (Anthropic, OpenAI, OpenRouter); providers bill you directly
 - Data: stays on your Mac by default; optionally on a server you run
-- Work server: install a pinned `@catamorphic/work-server` release, compose a small TypeScript entry point and hooks, and build your own image; Work publishes libraries rather than a stock server image. PGlite needs no external service; network Postgres supports disposable replicas.
-- Connect other tools: MCP (your server is an MCP endpoint: your own agent, such as Claude Code or Codex, starts a coding agent on it, keeps working, waits for it, answers its questions and reads its result and pull requests; each project is an endpoint too, with its documents and workflows)
+- Work server: install a pinned `@catamorphic/work-server` release, compose a small TypeScript entry point and hooks, and build your own image; Work publishes libraries rather than a stock server image. PGlite needs no external service; network Postgres supports disposable replicas. One deployment serves one trusted organization or household.
+- Connect other tools: MCP (your server is an MCP endpoint: your own agent, such as Claude Code or Codex, starts a coding agent on it, keeps working, waits for it, answers its questions and reads its result and pull requests; each project is an endpoint too, with its documents and workflows), and an HTTP API with an OpenAPI description and a generated TypeScript client
 - Website: https://work.software
 - This guide, with the linked documents inlined: https://work.software/llms-full.txt
 - Source of truth for capabilities: the repository's README and decision records (links below)
@@ -24,11 +25,11 @@ Work is the product; Catamorphic is the open-source framework it is built on. Bo
 ## What matters most
 
 - **Open source and free, no strings attached.** Apache-2.0 license. No account, no subscription, no hosted service required. Nothing leaves your machine unless you send it.
-- **It is a browser.** Work embeds a real Chromium browser: tabs, Chrome-style profiles, bookmarks (pinned tiles and lists, per project too), history, and a password manager: it offers to save sign-ins, suggests saved logins under the field, generates strong passwords for new accounts, and keeps notes with each login, unlocked with Touch ID. It keeps passkeys too: sites can create them, you sign in with Touch ID from a sheet or the field suggestions, and passkeys and passwords import from Bitwarden or KeePassXC (passwords from a CSV file too). Security keys work alongside. Sites that use Chrome's built-in Translator and LanguageDetector work as in Chrome, on the device: Firefox's translator, its model for a language pair downloaded the first time a page asks, and Google's CLD3 detector, so page text never leaves the computer. Tabs you have not looked at for a while sleep to free memory and reopen where you left off, as in Chrome. Any tab, a chat or terminal too, can be pinned: it stays first in the strip as its icon, Cmd+W and closing all tabs leave it, and it comes back after a restart. Incognito tabs keep no history and run no extensions, and their cookies and sign-ins go when the last one closes. Chrome extensions install from the Chrome Web Store with Chrome's permission prompts and verified packages, with pinned toolbar buttons and popups, side panels, keyboard shortcuts and an Extensions page: uBlock Origin Lite and Dark Reader work, and the Claude and ChatGPT extensions drive Work's tabs as they drive Chrome's. Agents drive it as you would, in your signed-in tabs: real clicks and typing, uploads and downloads, and a page's console, network and JavaScript for web development. You can use it as a clean browser and nothing more.
+- **It is a browser.** Work embeds a real Chromium browser: tabs, profiles, bookmarks, history, a password manager with passkeys, and Chrome extensions from the Chrome Web Store. Agents drive it as you would, in your signed-in tabs. You can use it as a clean browser and nothing more.
 - **It uses your existing AI subscriptions.** Sign in with the Claude Code or Codex account you already have, or add API keys (Anthropic, OpenAI, OpenRouter). Providers charge you directly; Work adds nothing.
-- **Completely local, or your own server.** The desktop app runs with an embedded database and local sandboxes; no cloud. When you want your work and agents available from your phone or while the Mac sleeps, run the Work server yourself (your own deployment built on `@catamorphic/work-server`) and keep everything on hardware you control. A company brain on that server can admit only its Google Workspace accounts, revokes a departed person's access within minutes, gives agents reviewed access to company systems without handing them credentials, and shares specific documents, folders, or apps with customers behind their own sign-in.
-- **Easy to get started.** Tutorial opens as a normal tab, with themes, AI agent setup, the dock, keyboard shortcuts, palette modes, sidebars, and combined browser setup. New profiles open in Default Project with the dock collapsed on the right. The default right sidebar contains only the agent customization button. Done opens a normal New Tab palette. Search for onboarding or tutorial in the palette to revisit it. Choose theme opens the same live theme picker from the palette, Settings, or onboarding.
-- **Completely customizable.** On macOS, choose your own running Dock icon in Settings > Appearance, or reset to Work's default; the choice applies to all profiles. The sidebars, the chips above every chat and command palette modes, theme, shortcuts, tabs, notifications and terminal macros are plain files (`workspace.js`, `theme.json`, settings). Ask the assistant to change them and it edits the files; the app updates live. Every sidebar list, Work's own tabs, chats and bookmarks included, and every chat's chips are a source the assistant can wrap in a few lines of code to sort, filter or group it, or replace with data from anywhere. That code runs confined on macOS and Linux: it reaches only the lists, addresses and files its package.json declares, and Work asks you before it runs and again whenever it wants more. Links and images an agent writes reach only hosts you trust: Work asks before opening a link or showing an image from any other host, you can trust a host once, and everyone automatically trusts the project's approved published host list. A chat's chips show its tabs, subagents and pull requests (with their live state and checks), and agents attach their own, such as a preview deploy, without code. A Resources list shows what Work runs by who it runs for, each chat, terminal, browser tab and sidebar module with its CPU drawn as a live line and its memory, and ends a stray process with one click. Agents build apps and workflows inside a project that look and behave like built-in parts of the app.
+- **Completely local, or your own server.** The desktop app runs with an embedded database and local sandboxes; no cloud. When you want your work and agents available from your phone or while the Mac sleeps, run the Work server yourself (your own deployment built on `@catamorphic/work-server`) and keep everything on hardware you control. A company brain on that server can admit only its Google Workspace accounts, revokes a departed person's access within minutes, lets agents reach company systems without handing them credentials, and shares specific documents, folders, or apps with customers behind their own sign-in.
+- **Easy to get started.** A Tutorial tab walks through themes, AI agent setup, the dock, keyboard shortcuts, palette modes, sidebars and browser setup, and can be opened again from the palette.
+- **Completely customizable.** The sidebars, the chips above every chat, command palette modes, theme, shortcuts, tabs, notifications and terminal macros are plain files. Ask the assistant to change them and it edits the files; the app updates live. Agents build apps and workflows inside a project that look and behave like built-in parts of the app.
 - **Three ways to use it.** A coding workspace (worktrees, terminals, editors, diffs, pull requests, several coding harnesses side by side). A company brain (shared projects, roles and memberships, automations, apps, tuned agent roles, reachable from desktop, mobile PWA or any MCP client). Or just a nice, clean browser with an assistant a keystroke away.
 
 ## Why it exists
@@ -37,35 +38,186 @@ We built Work because we believe one well-built piece of software can replace mo
 
 ## How it works
 
-- The palette's History mode finds the current project's chats by words in their titles and user and assistant messages, with a matching excerpt. It combines these with the profile's opened pages and work by recency. Tool output and reasoning are not searched.
+### The desktop app
+
+- New profiles open in Default Project with the dock collapsed on the right. The default right sidebar contains only the agent customization button.
+- The Tutorial opens as a normal tab, with themes, AI agent setup, the dock, keyboard shortcuts, palette modes, sidebars, and combined browser setup. Done opens a normal New Tab palette. Search for onboarding or tutorial in the palette to revisit it. Choose theme opens the same live theme picker from the palette, Settings, or onboarding.
+- Chats float over whatever you are doing (a page, a document, a terminal) and can be minimized to a dock, which can also float in a window of its own. Each turn, agents see the workspace context in front of you: the page, the file, the terminal.
+- Work restores every workspace window after Quit or an update restart, with its profile, grouped projects, tabs and layout, placement and last focus. A restart for an update never waits on running agents: they continue once Work reopens.
+- The command palette can rename the current chat or close the current Work window. Its History mode finds the current project's chats by words in their titles and user and assistant messages, with a matching excerpt, and combines these with the profile's opened pages and work by recency. Tool output and reasoning are not searched.
+- In a message, "/" lists the chat's commands and skills, and "@" mentions open tabs, files, chats, workflows and apps.
 - On macOS, Finder's Open With menu and Work's Dock icon accept PDFs, images, media, web pages, text and code without changing the default app. Text and code open in the current project's editor, or as plain text in a browser tab when no project is open. Other supported files open in a browser tab. Reopening an editor file reuses its tab; browser files follow the Switch to a page's open tab preference.
-- A project is an ordinary folder and a git repository. Every agent turn that changes files becomes a checkpoint commit; you can inspect diffs or trust routine work to continue.
-- Chats float over whatever you are doing (a page, a document, a terminal) and can be minimized to a dock. Agents see the workspace context you give them: the page, the file, the terminal.
-- Work restores every workspace window after Quit or an update restart, with its profile, grouped projects, tabs and layout, placement and last focus. The command palette can rename the current chat or close the current Work window.
-- Voice: hold a microphone or shortcut to talk with your assistant or any chat, then release to send. Pauses never send a message. macOS uses Apple's native speech recognition (SpeechAnalyzer on supported macOS 26 devices, SFSpeechRecognizer on older Macs); Linux uses local Parakeet. Work does not install speech-to-text or speaker-detection models on macOS. Reply voices still use local Kokoro and any agent reply can be read aloud from its button. Pressing again interrupts playback. Dictation inserts your words on release wherever your cursor is: in Work, a web page, or, on macOS once allowed in Accessibility, any app. The microphone and macOS audio lowering stop on release while buffered transcription and replies finish. Voice keeps what was on screen as you pressed, with screen access once allowed. Apple's older recognizer may use Apple's servers when on-device recognition is unavailable.
-- Agents can be Claude Code, Codex, API models, your own Hermes Agent (added in Settings, with its own model, memory and sign-in), or an Agent Client Protocol agent a project names, which runs its own command on the desktop once you approve it, or in its sandbox on a Work server (multi-harness), with per-agent permission mode (each harness's own, such as Claude Code's plan, auto or bypass permissions, or Codex's sandbox and approvals), sandboxing, memory, skills, instructions and effort. Connectors (MCP) attach to profiles and agents.
+- For code: worktrees, terminals with shell integration, diff tabs, and pull request review with per-file diffs. Claude Code loads a repository's CLAUDE.md and its `.claude` skills, agents, commands and settings as its CLI does.
+- Voice:
+  - Hold a microphone or shortcut to talk with your assistant or any chat, then release to send. Pauses never send a message.
+  - macOS uses Apple's native speech recognition: SpeechAnalyzer on supported macOS 26 devices, SFSpeechRecognizer otherwise. Apple's older recognizer may use Apple's servers when on-device recognition is unavailable. Work does not install speech-to-text or speaker-detection models on macOS. The Linux build, not yet released, uses local Parakeet.
+  - Reply voices use local Kokoro, and any agent reply can be read aloud from its button. Pressing again interrupts playback.
+  - Dictation inserts your words on release wherever your cursor is: in Work, a web page, or, on macOS once allowed in Accessibility, any app.
+  - The microphone and macOS audio lowering stop on release while buffered transcription and replies finish.
+  - Voice keeps what was on screen as you pressed, with screen access once allowed.
+
+### The browser
+
+- Tabs, Chrome-style profiles, bookmarks (pinned tiles and lists, per project too) and history. Tabs can sit in the sidebar instead of the top bar.
+- Work can be the system's default browser. Bookmarks, history, passwords and, where the other browser allows it, signed-in sessions import from another browser's profile.
+- Passwords: Work offers to save sign-ins, suggests saved logins under the field, generates strong passwords for new accounts, and keeps notes with each login, unlocked with Touch ID.
+- Passkeys: sites can create them, and you sign in with Touch ID from a sheet or the field suggestions. Security keys work alongside. Passkeys and passwords import from Bitwarden or KeePassXC (passwords from a CSV file too).
+- Sites that use Chrome's built-in Translator and LanguageDetector work as in Chrome, on the device: Firefox's translator, its model for a language pair downloaded the first time a page asks, and Google's CLD3 detector, so page text never leaves the computer.
+- Tabs you have not looked at for a while sleep to free memory and reopen where you left off, as in Chrome.
+- Any tab, a chat or terminal too, can be pinned: it stays first in the strip as its icon, Cmd+W and closing all tabs leave it, and it comes back after a restart.
+- Incognito tabs keep no history and run no extensions, and their cookies and sign-ins go when the last one closes.
+- Chrome extensions install from the Chrome Web Store with Chrome's permission prompts and verified packages, with pinned toolbar buttons and popups, side panels, keyboard shortcuts and an Extensions page: uBlock Origin Lite and Dark Reader work, and the Claude and ChatGPT extensions drive Work's tabs as they drive Chrome's.
+- Each site has one place for its permissions (camera, microphone, location, notifications and others: ask, allow or block) and its stored data. Downloads save without a dialog, show progress on the dock and are listed on a Downloads page. A page that asks to share your screen can be given any tab of the window, with sound as a choice.
+- Agents drive the browser as you would, in your signed-in tabs: real clicks and typing, uploads and downloads, and a page's console, network and JavaScript for web development.
+
+### Customizing Work
+
+- On macOS, choose your own running Dock icon in Settings > Appearance, or reset to Work's default; the choice applies to all profiles.
+- The sidebars, the chips above every chat and command palette modes live in `workspace.js`, the theme in `theme.json`, and shortcuts, tabs, notifications and terminal macros in settings files. A theme can put a picture behind the sidebars and the chat, and a profile can take another profile's settings once or stay in sync with it.
+- Every sidebar list, Work's own tabs, chats and bookmarks included, and every chat's chips are a source the assistant can wrap in a few lines of code to sort, filter or group it, or replace with data from anywhere.
+- That code runs confined, on macOS and in the Linux build that is not yet released: it reaches only the lists, addresses and files its package.json declares, and Work asks you before it runs and again whenever it wants more.
+- Links and images an agent writes reach only hosts you trust. Work asks before opening a link or showing an image from any other host; you can allow it this once or trust the host from then on, and everyone automatically trusts the project's approved published host list.
+- A chat's chips show its tabs, subagents and pull requests (with their live state and checks), and agents attach their own, such as a preview deploy, without code.
+- A Resources list, which you can add to a sidebar, shows what Work runs by who it runs for: each chat, terminal, browser tab and sidebar module with its CPU drawn as a live line and its memory. It ends a stray process with one click.
+- Customizations use an installed typed SDK, a static checker and previews through the actual confined runtime. Apps and sidebar sources share the same handles for calling and starting workflows and following their runs.
+- Member-private workflows, versioned state and notifications use the ordinary workflow engine without requiring a chat or Git repository. Explicitly enabled application services and private schedules continue under a separate background runtime after the desktop UI quits. Private source and data are not uploaded merely by connecting a server.
+- Native action forms support choices, custom dates and repeated entries. Inspectors offer readable facts, copy actions, rich prose and sandboxed app content; persistent project lists retain focus and expansion as context changes.
+
+### Projects, agents and chats
+
+- A project is an ordinary folder that can hold documents, notes, data, code, automations and apps in any mix. Work uses Git where the folder is a repository, and a plain folder you open stays plain until an operation needs Git.
+- In a project Work created, and in a chat's own worktree, every agent turn that changes files becomes a checkpoint commit; you can inspect diffs or trust routine work to continue. In a folder or repository you opened or imported, Work commits nothing by itself.
+- A chat can work in a worktree of its own, set up before its first turn. Archiving the chat puts the worktree away on its branch, and its changes come back to the project folder or are discarded when you choose.
+- Agents can be Claude Code, Codex, API models, your own Hermes Agent (added in Settings, with its own model, memory and sign-in), or an Agent Client Protocol agent a project names, which runs its own command on the desktop once you approve it, or in its sandbox on a Work server.
+- Each agent has its own sandboxing, skills and instructions. Claude Code and Codex agents also choose a permission mode in the harness's own terms (Claude Code's plan, auto or bypass permissions; Codex's sandbox and approvals), effort is set where the harness takes one, and Claude Code agents can keep memory.
+- Connectors (MCP servers, found in the official registry or in plugin marketplaces) attach to profiles and agents, and each of their tools can be set to allow, ask or deny.
+- A project can commit its own agent definitions, which appear in every collaborator's picker. A committed definition runs on your personal credentials only after you consent to it.
 - Change a chat's agent at any time between turns, including between Claude and ChatGPT. The same conversation stays open; each harness resumes its own native thread with a bounded summary of the turns it missed and access to full session history.
-- Agents start subagents: copies of themselves, or other agents they are allowed, on the model and effort the work needs (a stronger model for a hard design, a quicker one for a broad search) or read-only for a review (in Claude Code and Codex). Agents on a Work server start them too, from their sandbox. A subagent works in its parent's workspace by default (the same files, as they are, with nothing to set up again; parallel writers ask for one of their own, started where the parent's started). Each runs as its own chat you can open. Its reports reach the parent's working turn automatically, including a result it reaches in a later turn; routine progress folds into expandable activity with full reports and source links, while failures and requests for your input stay visible. An agent's settings say which agents it may start and which models and efforts it may choose; by default it may start copies of itself on any model and effort. An agent's definition can declare typed results (JSON Schemas): it submits them with `submit_result`, only a value the schema accepts is recorded, and parents and workflows read them (with the chat, turn and input that produced each) instead of parsing replies.
+- Subagents:
+  - Agents start copies of themselves, or other agents they are allowed, on the model and effort the work needs (a stronger model for a hard design, a quicker one for a broad search) or read-only for a review (in Claude Code and Codex). Agents on a Work server start them too, from their sandbox.
+  - A subagent works in its parent's workspace by default: the same files, as they are, with nothing to set up again. Parallel writers ask for one of their own, started where the parent's started. A shared workspace asks only for the connections a subagent requires, so an optional connection the workspace lacks is left out.
+  - Each runs as its own chat you can open. Its reports reach the parent's working turn automatically, including a result it reaches in a later turn; routine progress folds into expandable activity with full reports and source links, while failures and requests for your input stay visible.
+  - An agent's settings say which agents it may start and which models and efforts it may choose; by default it may start copies of itself on any model and effort.
+  - A tool call that waits, such as waiting for subagents, ends before the agent's client would give the call up (after 45 seconds for an Agent Client Protocol agent, by default) and says so, so the agent waits again with the subagents still running.
+- Typed results: an agent's definition can declare them (JSON Schemas). The agent submits them with `submit_result`, only a value the schema accepts is recorded, and parents and workflows read them instead of parsing replies. Each is recorded with the chat, turn and input that produced it and the commit of the workspace it was produced on, a shared subagent's included, so a rule over several agents' results can compare commits.
 - Chats you run in Claude Code or Codex outside Work can appear among the project's chats (in the palette and any list of them), once you turn it on in that agent's settings: only chats started after that, kept current as the CLI writes, and never synced to a server. Any agent can continue one. An agent on the original harness resumes its native session when available; another harness receives a context handoff.
-- Every chat is a durable log of turns, the same on the desktop, the phone and the server, streamed live. Questions and approvals can be answered from any of them, a message sent while an agent waits on a question reaches it in the same turn, a turn whose machine stopped is picked up by another and continues on the agent's own conversation, and any turn can be undone with the files it changed.
-- Agents write durable workflows (TypeScript, run in sandboxes, resumable) and apps (small React screens built from Work's component kit). An app can read your own chats in a project after you allow it once; it never sees anyone else's.
-- Automations run for you or for the whole project. A workflow starts from a schedule, a chat event, or a webhook sent to your server (GitHub's included; on the desktop, GitHub is polled into the same events, and on a private server a polling workflow records them, so webhook automations run unchanged), and can message your chat or a shared project chat that anyone in the project can continue (one per pull request review, one per inbound request). On a Work server, people joining, leaving, or changing groups in the company directory start workflows too, so a new engineer's keys are issued as they join and revoked as they leave. Projects define their own triggers, such as "a pull request was merged" or "someone mentioned the app in Slack", on top of webhooks, with filters that decide which events start a run; webhooks check each sender's signature scheme and answer its setup handshake. A workflow can run commands in a chat's workspace (copying a trusted review procedure into it, or adding a new revision beside its checkout) and get their output back, an environment's setup can be a workflow Work runs before a chat's turns, and workflows hear when a chat's workspace is made, moved, given back or lost. Workflows see when a chat's turn last made progress and what it is running; an agent can set how long a turn may go without progress, Work tells workflows when one does, and a workflow can collect diagnostics, then restart the turn, which keeps the runner's and the agent's own error output with each attempt that did not finish.
-- Project automations follow the published program: merging to the project's main (on its code host, or publishing from Work) deploys them, unless the new revision asks for more access than was approved, which waits for a person and tells them. A person's own automations, which use their own accounts, follow only once they choose to. A workflow that does not build at a revision keeps running the previous one, and a passing outage never makes it skip one. A project can name a deploy workflow that runs once at each revision before anything moves, for its own database migrations or nothing; if it fails, nothing moves, and it runs again at the next revision, when someone asks, or once the deploy automation is approved again. A Work server's hooks can give each new project its own credentials, such as a database URL, kept as project secrets, and clean them up when it is deleted.
-- Slack is built the same way, from project code rather than a built-in integration: mentioning the app in a Slack thread starts or continues a shared project chat for that thread, the agent reads the thread (and, given a search token, searches Slack) through the gateway, which holds the tokens, and its answer is posted back to the thread. Slack's retries of an event start no second run.
-- Pull request review is built the same way: every pull request in a connected repository gets a code and security review in its own shared chat on a dedicated review pool. The reviewer checks out the pull request's head, installs, builds, and runs the tests and the change's services in its own sandbox, checks migrations against a read-only production replica, and reports what it found; a workflow outside the review's sandbox validates the report and posts commit-bound reviews, checks and replies, one publication per pull request at a time: the check shows the review in progress from the moment it is queued (waiting for a machine, preparing the workspace, reviewing), each finding is posted as an inline comment as soon as the reviewer has verified it, and the review completes the check with its verdict, deciding from GitHub and recording each commit's verdict on the review chat, so the machine running the pull request's code holds no GitHub write access, not even a push. The default reviewer runs on Work's control plane, so its model key and Work's tools never enter the review machine, and the pull request's own code (its installs, tests and services) reaches only the checkout, its test services and a read-only Git connection; a project's own Claude Code reviewer runs in a container of its own beside that code, sharing only the checkout, while the open-model OpenCode reviewer runs beside it unprotected. The reviewer still reads what the pull request wrote, so the review is advice and a person still approves the merge. Each push moves the same chat to the new head, mentions in comments are answered on the pull request, and merging or closing it releases everything the review held. Reviews and Slack threads are ready-made packs: an agent installs one into a project when someone asks for it, and the team edits the workflow and agent files in the project; nothing installs into the server. Every GitHub write carries a stamp so a retry finds a write GitHub already accepted, and the recipe leaves descriptions, change-request dismissal and thread resolution to people.
+- Every chat is a durable log of turns, the same on the desktop, the phone and the server, streamed live. Questions and approvals can be answered from any of them.
+- A message sent while an agent works reaches it at its next step, and you can have it read at once; one sent while the agent waits on a question reaches it in the same turn.
+- A chat can be forked from any message into a new chat.
+- When the server process that ran a turn stops, another picks the turn up where its sandbox survived. Where the agent's own process is gone, the turn ends as interrupted and the chat continues on the agent's own conversation in a new turn.
+- Undoing a turn undoes every later one too. The files return to where they stood before it in a workspace the chat owns, or in a project folder nothing else changed since.
 - Agents run long commands in the background, on the desktop and on the Work server, where they run inside the agent's own workspace and stop when the chat closes. On the desktop agents can also watch a command (a deploy, a file, a status page); the chat wakes when it finishes, succeeds or changes, including after the computer sleeps.
-- Customizations use an installed typed SDK, a static checker and previews through the actual confined runtime. Apps and sidebar sources share workflow call/start/run handles. Member-private workflows, versioned state and notifications use the ordinary workflow engine without requiring a chat or Git repository. Explicitly enabled application services and private schedules continue under a separate background runtime after the desktop UI quits. Private source and data are not uploaded merely by connecting a server. Native action forms support choices, custom dates and repeated entries. Inspectors offer readable facts, copy actions, rich prose and sandboxed app content; persistent project lists retain focus and expansion as context changes.
-- People work beside their agents on the Work server: from the desktop, a chat that runs there opens a terminal in its workspace (a login shell with the environment's secrets) and previews a server running there, such as a dev server, in a browser tab by its port. Previews reload by hand; live reload does not reach them.
-- The mobile companion (a PWA) pairs with the desktop by QR code over your LAN, or connects to your server, so a chat can continue from your phone.
-- The Work server is a company brain composed from libraries and your own hooks. People sign in through Google Workspace: only the company domain gets in, people suspended or removed in the directory are signed out within minutes, and directory groups can map to project roles. Agents and workflows reach MCP servers, HTTP APIs and a production database through a gateway that holds the keys, and code running in an agent's sandbox (a dev server, a script, tests) calls the same HTTP APIs through it with a short-lived session grant instead of a pasted key; database access is read-only with cost and row limits, and a company can add its own guards in code (a model reviewer, a person's approval, or both) to review each action. Organization administrators connect each system once, from the app or the server, and projects choose which of those connections each environment may use in a reviewed project file. Project secrets are sealed in an encrypted vault. Enrolled workers add capacity. They receive a rotating machine credential and the key used to seal their work. A worker can serve specific users, projects, or chat keys, or anyone whose role and Environment allow it. The host's machines hook plans capacity and calls its own infrastructure. Work records intent, retries the same operation, drains safely, and retires lost work so chats can continue from their last save. Workers can stop and resume with their disk and sign-ins. Chats wait for capacity and see when a machine is starting. Copyable registry recipes cover EC2, Hetzner Cloud, project workflows, machine policy and worker installation. Work manages disk floors and reservations and sends machine events to the projects the machine serves. Agents use Git in their sandboxes the ordinary way: fetches and pushes go through the gateway with a short-lived session grant, never the remote's credential, pushes are limited to the project's work branches, and automations can start a chat's checkout at any ref of the project's remote, such as a pull request's head, and move it when the pull request changes. Every chat on the server works on a branch of its own that starts from the repository's default branch: Work saves the branch, its commits and its uncommitted changes after each turn and gives them back when the workspace returns, and the agent opens a pull request from its own commits with one tool, which also updates that pull request later and records it on the chat. Project agents can be Claude Code, Codex or an Agent Client Protocol agent such as OpenCode or Hermes on the server too: the agent runs in the chat's sandbox, on a worker or the server, and reaches its model through the gateway, which holds the organization's model key, allows only the models the environment names, can pin which providers an aggregator such as OpenRouter routes to (with a few lines of the company's own code), and records usage per chat: tokens and the cost the provider reported, on OpenTelemetry spans and as totals for a chat and its subagents that projects build their own limits on. New sandbox model requests require the issuing turn attempt and its live lease; between-turn calls and old bearers on a later turn are denied. Git and HTTP background access keep their ordinary grant lifetime. Developers can instead use their own Claude subscription for Claude Code and their own ChatGPT subscription for Codex in their own remote chats: they sign in from the app on a machine of their own, in their own browser, with the harness's own login, and the sign-in stays on that machine; Work never copies or forwards it, model traffic goes straight to the provider, and a machine holds one person's sign-ins only. The machine has to persist, and whether that use is allowed under the provider's terms is the operator's to decide. Files such as `.env` that are never committed can travel with them; they reach only that person's chats, in environments that allow it, on machines that isolate that person. Projects list the secrets each environment sets as environment variables, with a shared value and a value of each person's own, such as a key issued to every engineer, set by that person, an administrator, or an onboarding workflow; values are write-only and masked in chat transcripts. A chat started on their own computer moves to a server environment and continues there with its history. A deployment owns its entry point, dependencies and image.
-- On the Work server each machine runs sandboxes in the best isolation it has, chosen at start: a microVM where it has hardware virtualization, else a gVisor container on any Linux machine with Docker and gVisor, which the machine install script sets up. Each project Environment chooses the image its agents run in (a registry image or a Dockerfile reviewed in the project), whether they get their own Docker and Docker Compose, which hosts they may reach, a setup command every new workspace runs (installing the project's dependencies), which may reach hosts of its own such as package registries while the agent's turns reach only the gateway, and directories kept on the machine for each person, such as a package store or a Docker data root, so later workspaces start warm. An Environment can run its agents' commands apart from them: every command the agent's shell, setup, workflows and terminals run executes in a container of its own that shares only the checkout with the agent's, reaching just the connections the Environment lists for it, never the agent's grants, model or tools. An Environment can also declare read-only caches, such as a package store, that every sandbox mounts and that only a trusted fill from the published main writes, so even pull request reviews install from warm caches. An agent's sandboxing is enforced by the server: a contained reviewer can run anything in its sandbox but changes nothing outside it and only reads through connections, a propose agent proposes but does not publish, and a publish agent may deploy and publish. Sandboxing is separate from the harness's own permission mode, which each agent also chooses. When an unattended agent needs approval, the people its automation named get a notification and answer from their own chats.
-- Shares send customers or partners a sign-in link to one document, folder or live app. They sign in with their own account (for example your product's own sign-in over OpenID Connect) and see only what was shared.
-- Glue code is normal: workflows compose ordinary TypeScript, npm SDKs, durable boundaries, webhooks, schedules and external Postgres state. Work server hooks supply privileged operations, authorization and callbacks. A missing native integration such as AWS is not a blocker when these primitives express the use case; an external runner need not enroll as a Work worker. The deployment pins `@catamorphic/work-server` and builds its own image. Agents should distinguish core defects from application orchestration and prove recovery with the final deployment. Anyone can ask their coding agent to set up a Work server with the setup skill. Members can use Claude Code, Codex or another MCP client with their own roles to read and search the project, draft, check and deploy workflows and apps, run workflows, read results and work with project agents.
+
+### Workflows, automations and apps
+
+- Agents write durable workflows (TypeScript, run in sandboxes, resumable) and apps (small React screens built from Work's component kit). The code is the source of truth, and Work draws a workflow as a graph people can read. An app can read your own chats in a project after you allow it once; it never sees anyone else's.
+- A workflow is made of retry boundaries, pauses with timeouts, child workflows and paged batches with per-item progress. A project's workflows can be served as tools, and its apps as MCP Apps, to the MCP client a person already uses.
+- A workflow declares the project permissions and the store documents it uses, and whoever turns it on approves both. Its runs reach only those documents.
+- Automations run for you or for the whole project. A workflow starts from a schedule, a chat event, or a webhook sent to your server, and can message your chat or a shared project chat that anyone in the project can continue (one per pull request review, one per inbound request).
+- GitHub's webhooks are included. Where no webhook can reach the server, a polling workflow (a ready-made pack) records the same events, so webhook automations run unchanged; on the desktop, a chat's own watchers poll GitHub.
+- On a Work server, people joining, leaving, or changing groups in the company directory start workflows too, so a new engineer's keys are issued as they join and revoked as they leave.
+- Projects define their own triggers, such as "a pull request was merged" or "someone mentioned the app in Slack", on top of webhooks, with filters that decide which events start a run; webhooks check each sender's signature scheme and answer its setup handshake.
+- Chat events cover a chat being created, messages, turns, work being completed, a typed result being recorded, an opened request, a stalled turn, and a workspace being made, moved, given back, lost or set up.
+- A workflow acts on chats with the same operations people and agents use (start, send, wait, read, answer, interrupt, close). It can also run commands in a chat's workspace (copying a trusted review procedure into it, or adding a new revision beside its checkout) and get their output back.
+- A command that outlives its step (a long install during setup, a long test run) parks the run: the run gives back its own capacity while the command goes on in the chat's workspace. Following a parked command needs no machine placement, so the run resumes with the command's result wherever its work is placed next.
+- Hooks are triggers. Where project code should run at a point in Work's own lifecycle, Work records an event and workflows bind it in their own source; no configuration names a workflow. Such an event can be waited for: Work asks which project automations listen, records the event, and waits until every run it started has ended. With no listener, nothing waits. Setting a workspace up and deploying a revision are the two such events today.
+- Workflows see when a chat's turn last made progress and what it is running; an agent can set how long a turn may go without progress, Work tells workflows when one does, and a workflow can collect diagnostics, then restart the turn, which keeps the runner's and the agent's own error output with each attempt that did not finish.
+- Each attempt of a turn also records how long each part of its preparation took (waiting for a machine, waiting for a workspace another chat is preparing, making or starting the sandbox, checking out the base, restoring the chat's work, each part of setup, starting the agent, and its first output), written as each part starts and ends, so a project's workflows and members read where a chat's time goes, and where a stuck one is, without keeping a ledger of their own.
+- When an unattended agent needs approval, the people its automation named get a notification and answer in that chat, or a project workflow answers: every approval, question or prompt an agent's turn waits on is a session event, `session.request-opened`, and a project automation bound to it approves or denies in code. While one listens, an approval in a chat no one watches waits for its answer (two minutes by default where no person approves) instead of being refused at once.
+- Project automations follow the published program: merging to the project's main (on its code host, or publishing from Work) deploys them, unless the new revision asks for more access than was approved, which waits for a person and tells them. A person's own automations, which use their own accounts, follow only once they choose to. A workflow that does not build at a revision keeps running the previous one, and a passing outage never makes it skip one.
+- Deploys:
+  - A project workflow takes part in a deploy by binding `trigger("project.deploy")` in its own source and being turned on as a project automation. No configuration names a workflow: the manifest's `"deploy": { "workflow": ... }` is removed, and a revision whose manifest still has it does not go live and says to bind the trigger.
+  - Work records the event once for each try of a published revision, before the automations that follow `main` move to it, and waits for every run it starts to succeed. The event's `detail` carries `commit` and `previousCommit`.
+  - The runs execute the workflow as the new revision declares it, under the automation's existing authority, and only when that authority is unchanged there. A listener whose authority the revision changes fails the deploy until its update is approved; a workflow already turned on that starts binding the trigger is one, since what starts it changed.
+  - With no listener there is no deploy step. Several listeners all run, and all must succeed.
+  - A failure keeps the previous revision live and tells the people who manage the project's automations. The next published revision gets its own deploy; the latest failed one is tried again when someone who manages automations asks, or once by itself when a listening automation is approved again.
+  - Work does not know what a deploy workflow does: its own database migrations, or nothing.
+- A Work server's hooks can give each new project its own credentials, such as a database URL, kept as project secrets, and clean them up when it is deleted.
+- Glue code is normal: workflows compose ordinary TypeScript, npm SDKs, durable boundaries, webhooks, schedules and external Postgres state. Work server hooks supply privileged operations, authorization and callbacks. A missing native integration such as AWS is not a blocker when these primitives express the use case; an external runner need not enroll as a Work worker. Agents should distinguish core defects from application orchestration and prove recovery with the final deployment.
 - A workflow boundary and its returned host, document or connection operation share one persisted five-minute attempt deadline. Providers receive cancellation and the deadline, recovered jobs retain the budget, and late results are fenced. Accepted external effects still need application reconciliation.
-- Named workflow signals can buffer before their matching pause, scoped to an existing active run id and correlation key. Durable receipts deduplicate callbacks, each signal resumes one pause, and pending values are cleared when the run ends. Signals never follow a restart; callbacks carry the enrollment generation. Ordinary workflow and server-hook glue code composes external services.
-- A workflow can make its runs about one subject take turns: `concurrency: { key, onConflict: "queue" }` names the subject from the run's input, and a run whose subject already has a live run waits as `queued`, holding no machine, then starts in arrival order once the runs ahead settle. Workflows read and set a chat's metadata, so state about a chat (a verdict, a posted comment's id) lives on the chat. A delivery (a webhook, a schedule occurrence, an event) starts at most one run of a workflow.
+- Named workflow signals can buffer before their matching pause, scoped to an existing active run id and correlation key. Durable receipts deduplicate callbacks, each signal resumes one pause, and pending values are cleared when the run ends. Signals never follow a restart; callbacks carry the enrollment generation.
+- A workflow can make its runs about one subject take turns: `concurrency: { key, onConflict: "queue" }` names the subject from the run's input, and a run whose subject already has a live run waits as `queued`, holding no machine, then starts in arrival order once the runs ahead settle. Workflows read and set a chat's metadata, so state about a chat (a verdict, a posted comment's id) lives on the chat. A delivery (a webhook, a schedule occurrence, an event) starts at most one run of an automation.
 - Durable workflow waits give back physical workspace capacity after confirmed teardown. A continuation receives fresh admission with current owner and connection authority and keeps the same deployed revision and journal. Children and batch work share capacity until all their compute waits; workspace files and processes do not survive parking.
-- Privacy: incognito chats stay on the device and are never mirrored; a project's private working files are separate from shared project source.
+
+### Slack and pull request reviews, built from project code
+
+- Slack is project code rather than a built-in integration: mentioning the app in a Slack thread starts or continues a shared project chat for that thread, the agent reads the thread (and, given a search token, searches Slack) through the gateway, which holds the tokens, and its answer is posted back to the thread. Slack's retries of an event start no second run.
+- Pull request review is built the same way. Every pull request of the connected repository that is not a draft gets a code and security review in its own shared chat on a dedicated review pool.
+  - The reviewer works on the pull request's head. Setup installs its dependencies; the reviewer builds, runs the tests and the change's services in its own sandbox, checks migrations against a read-only production replica where one is connected, and reports what it found as typed results.
+  - A workflow outside the review's sandbox validates the report and posts commit-bound reviews, checks and replies, one publication per pull request at a time. The check shows the review in progress from the moment it is queued (waiting to start, preparing the workspace, reviewing).
+  - Findings the reviewer has verified are posted as inline comments while the review runs, up to 30 a turn on lines the diff has; the review's body lists or counts the rest. The review completes the check with its verdict, deciding from GitHub and recording each commit's verdict on the review chat. It comments or requests changes and never approves.
+  - The machine running the pull request's code holds no GitHub write access, not even a push.
+  - The default reviewer is the built-in agent, which runs on the Work server's control plane, so its model key and Work's tools never enter the review machine. During the review the pull request's own code (its tests and services) reaches only the checkout, its test services and a read-only Git connection. Its install runs earlier, in setup, on a network that reaches only the package registries the Environment lists, with no grant or secret.
+  - A project's own Claude Code reviewer runs in a container of its own beside that code, sharing only the checkout, while the open-model OpenCode reviewer, a separate pack, runs beside it unprotected.
+  - The reviewer still reads what the pull request wrote, so the review is advice and a person still approves the merge.
+  - Each push moves the same chat to the new head. As the pack ships, a push gets a new sandbox and a full install over a read-only package cache that only a fill from main writes; a project workflow bound to the setup event can keep the sandbox and install again only when a lockfile changed.
+  - Mentions of the reviewer in comments are answered on the pull request, and merging or closing it releases everything the review held.
+  - Every write that creates something on GitHub (a check, a review, a comment, a reply) carries a stamp so a retry finds a write GitHub already accepted, and the recipe leaves descriptions, change-request dismissal and thread resolution to people.
+- Reviews, Slack threads and GitHub polling are ready-made packs: an agent installs one into a project when someone asks for it, and the team edits the workflow and agent files in the project; nothing installs into the server.
+
+### The Work server
+
+- The Work server is a company brain composed from libraries and your own hooks. A deployment owns its entry point, dependencies and image, and pins `@catamorphic/work-server`. Anyone can ask their coding agent to set one up with the setup skill.
+- Sign-in: built-in local accounts, configured OAuth or OpenID Connect providers, or Google Workspace. With Google Workspace only the company's domains get in, people suspended or removed in the directory are signed out within minutes, and directory groups can map to project roles.
+- People join a project through invitation links that carry no credential, and committed role files decide what each member and agent may read and do. A company project keeps its reviewed program (documents, code, workflows, apps, roles) apart from a project store for per-customer and generated documents.
+- Agents and workflows reach MCP servers, HTTP APIs and a production database through a gateway that holds the keys.
+  - Code running in an agent's sandbox (a dev server, a script, tests) calls HTTP APIs through it with a short-lived session grant instead of a pasted key.
+  - Database access is read-only with cost and row limits.
+  - A company can add its own guards in code (a model reviewer, a person's approval, or both) to review each action. Work ships none.
+  - Organization administrators connect each system once, from the app or the server, and projects choose which of those connections each environment may use in a reviewed project file.
+- Project secrets are sealed in an encrypted vault. Projects list the secrets each environment sets as environment variables, with a shared value and a value of each person's own, such as a key issued to every engineer, set by that person, an administrator, or an onboarding workflow; values are write-only and masked in chat transcripts.
+- Members can use Claude Code, Codex or another MCP client to read and search the project, draft, check and deploy workflows and apps, run workflows, read results and work with project agents: start one, wait for it in short calls, steer or interrupt it, answer its questions, and read its result and pull requests. The client acts with the member's own roles, narrowed by the scopes the member grants when signing it in; approving an agent's request needs a scope the member grants on purpose.
+- People work beside their agents on the Work server: from the desktop, a chat that runs there opens a terminal in its workspace (a login shell with the environment's secrets) and previews a server running there, such as a dev server, in a browser tab by its port. Previews reload by hand; live reload does not reach them.
+- A chat started on a person's own computer moves to a server environment and continues there with its history.
+- Shares send customers or partners a sign-in link to one document, folder or live app. They sign in with their own account (for example your product's own sign-in over OpenID Connect) and see only what was shared.
+- The server exports traces, metrics and logs with OpenTelemetry to wherever the deployment points them.
+
+### Machines on the Work server
+
+- Enrolled workers add capacity. A worker dials out to the server and runs agent sandboxes; workflow runs and every credential stay on the control plane. Each worker holds a machine credential and a key of its own, both rotating, and what the server queues for it is sealed to that key.
+- A worker can serve specific users, projects, or chat keys, or anyone whose role and Environment allow it.
+- The host's machines hook plans capacity and calls its own infrastructure. Work records intent, retries the same operation, drains safely, and retires lost work so chats can continue from their last save. Without a hook, workers are enrolled by hand.
+- Workers can stop and resume with their disk and sign-ins. A stopped machine keeps its images: only the time a machine ran counts toward removing the ones it no longer uses.
+- Work that needs a machine waits for one for as long as its Environment allows, and its chat shows when a machine is starting or resuming. The host's plan hears of newly waiting work within seconds.
+- A machine unseen for five minutes by default is lost: one the plan still names is made again, and its chats continue on another machine from their last save, without the work done since.
+- Work manages disk floors and reservations, removes the images and leftovers it no longer uses, names a full disk in the failures it causes, and sends machine events to the projects the machine serves.
+- Copyable registry recipes cover EC2, Hetzner Cloud, running the machine operations through project workflows, machine policy and worker installation. They are copied into the server's own code.
+
+### Sandboxes and Environments
+
+- On the Work server each machine runs sandboxes in the best isolation it has, chosen at start: a microVM where it has hardware virtualization, else a gVisor container on any Linux machine with Docker and gVisor, which the worker installation recipe sets up. A machine with Docker and no gVisor runs plain containers, and one with neither runs plain processes; both isolate less, and operators see each machine's choice.
+- Each project Environment chooses:
+  - the image its agents run in (a registry image or a Dockerfile reviewed in the project), and the CPU, memory and storage a sandbox gets;
+  - whether they get their own Docker and Docker Compose;
+  - which hosts they may reach: any, only the gateway, or a list;
+  - how a new workspace checks out the project's code: it fetches its commit from the server with Git, whole by default, or by a `checkout` command of the project's own that takes one part of a large monorepo;
+  - a setup command every new workspace runs (installing the project's dependencies), which may reach hosts of its own, such as package registries, that the agent's turns do not;
+  - directories kept on the machine for each person, such as a package store or a Docker data root, so later workspaces start warm (not together with a setup network of its own).
+- A setup command is told what it runs on: `WORK_BASE` (the commit), `WORK_PREVIOUS_BASE` (the commit it last ran on in that sandbox) and `WORK_SETUP_REASON` (`created`, `rebuilt`, `base-moved` or `changed`), so it can install only what changed.
+- A project workflow takes part in setup by binding `session.workspace-setup` in its own source. The turn waits for every run the event starts for a project automation, within the Environment's `setup.timeoutMinutes`. Work records the event after the setup command, with the reason, the Environment, the commit the workspace stands on, the commit this sandbox last set up on, and whether the sandbox is `new` or `kept`. A failed or late run is a failed setup: the agent is told and setup is asked again before the next turn. An Environment names no workflow: `setup.workflow` is removed, and a project file that still has it is invalid.
+- Setup asks before it replaces a sandbox. With no workflow listening nothing changes: a setup with a network of its own gets a new sandbox and runs in full whenever the base moves. Where a project automation listens and the sandbox already set up, Work replaces nothing and runs nothing by itself, unless another chat's turn is running in the workspace: the checkout moves to the new base in place, what was installed stays, and the event says `kept`. The sandbox is replaced, and the setup command run again, only when a run asks for the setup's network (`exec` with `in: "setup"`). `sessions.changedPaths` tells a workflow which paths differ between two commits of a chat, so a push to a reviewed pull request installs again only when a lockfile changed.
+- An Environment can run its agents' commands apart from them: every command the agent's shell, setup, workflows and terminals run executes in a container of its own that shares only the checkout with the agent's, reaching just the connections the Environment lists for it, never the agent's grants, model or tools.
+- An Environment can also declare read-only caches, such as a package store, that every sandbox mounts and that only a trusted fill from the published main writes, so even pull request reviews install from warm caches.
+- A setup network of its own, commands apart and read-only caches need container machines; microVM machines do not offer them.
+- An agent's sandboxing is enforced by the server: a contained reviewer can run anything in its sandbox but changes nothing outside it and only reads through connections, a propose agent proposes but does not publish, and a publish agent may deploy and publish. Sandboxing is separate from the harness's own permission mode, which each agent also chooses.
+
+### Code, models and sign-ins on the server
+
+- Agents use Git in their sandboxes the ordinary way: fetches and pushes go through the gateway with a short-lived session grant, never the remote's credential. Pushes are limited to the project's work branches, and Work never updates the default branch of a repository it did not create.
+- Automations can start a chat's checkout at any ref of the project's remote, such as a pull request's head, and move it when the pull request changes.
+- Every chat on the server works on a branch of its own that starts from the repository's default branch. Work saves the branch, its commits and its uncommitted changes after each turn and gives them back when the workspace returns.
+- The agent opens a pull request from its own commits with one tool, which also updates that pull request later and records it on the chat.
+- Project agents can be Claude Code, Codex or an Agent Client Protocol agent such as OpenCode or Hermes on the server too. The agent runs in the chat's sandbox, on a worker or the server, and reaches its model through the gateway, which holds the organization's model key.
+- The gateway can allow only the models the environment names, can pin which providers an aggregator such as OpenRouter routes to (with a few lines of the company's own code), and records usage per chat: tokens and the cost the provider reported, on OpenTelemetry spans and as totals for a chat and its subagents that projects build their own limits on.
+- New sandbox model requests require the issuing turn attempt and its live lease; between-turn calls and old bearers on a later turn are denied. Git and HTTP background access keep their ordinary grant lifetime.
+- Developers can instead use their own Claude subscription for Claude Code and their own ChatGPT subscription for Codex in their own remote chats. They sign in from the app on a machine of their own, in their own browser, with the harness's own login, and the sign-in stays on that machine: Work never copies or forwards it, model traffic goes straight to the provider, and a machine holds one person's sign-ins only. The machine has to persist, and whether that use is allowed under the provider's terms is the operator's to decide.
+- Files such as `.env` that are never committed can reach a person's own chats too, in environments that allow it, on machines that isolate that person.
+
+### Mobile and privacy
+
+- The mobile companion (a PWA) pairs with the desktop by QR code over your LAN, or connects to your server, so a chat can continue from your phone.
+- Incognito chats stay on the device and are never mirrored to a server, and a project can turn them off. They are separate from the browser's incognito tabs.
+- A project's private working files are separate from shared project source.
 
 ## Install
 
@@ -81,11 +233,13 @@ We built Work because we believe one well-built piece of software can replace mo
 - The self-hosted server (a company brain): https://github.com/opencx-labs/catamorphic/blob/main/apps/server/README.md
 - Setting one up with an agent, end to end: https://github.com/opencx-labs/catamorphic/blob/main/skills/setup-work-server/SKILL.md (start with references/first-brain.md; company identity, secrets and the gateway, machines, and sharing each have a reference beside it)
 - Extending the Work server with your own code: https://github.com/opencx-labs/catamorphic/blob/main/packages/work-server/README.md
+- Machines, sandbox isolation, Environments, checkout, setup and caches: https://github.com/opencx-labs/catamorphic/blob/main/skills/setup-work-server/references/cluster-deployment.md
 - Composing services, external runners and Postgres state, with current guarantees and recovery tests: https://github.com/opencx-labs/catamorphic/blob/main/skills/setup-work-server/references/workflow-composition.md
-- Running the server's coding agents from Claude Code, Codex or any MCP client (start, wait, answer, read): https://github.com/opencx-labs/catamorphic/blob/main/skills/setup-work-server/references/members-over-mcp.md
+- Working on a server project from Claude Code, Codex or any MCP client (connect, consent, start, wait, answer, read): https://github.com/opencx-labs/catamorphic/blob/main/skills/setup-work-server/references/members-over-mcp.md
+- Connecting GitHub: https://github.com/opencx-labs/catamorphic/blob/main/skills/setup-work-server/references/connect-github.md
 - Connecting a project to Slack: https://github.com/opencx-labs/catamorphic/blob/main/skills/setup-work-server/references/connect-slack.md
 - Reviewing pull requests with Work: https://github.com/opencx-labs/catamorphic/blob/main/skills/setup-work-server/references/review-pull-requests.md
-- Ready-made packs an agent installs into a project (pull request reviews, Slack threads, UI components): https://github.com/opencx-labs/catamorphic/blob/main/packages/registry/README.md
+- Ready-made packs an agent installs into a project (pull request reviews, Slack threads, GitHub polling, UI components): https://github.com/opencx-labs/catamorphic/blob/main/packages/registry/README.md
 - Claude Code, Codex and ACP agents (OpenCode, Hermes) as project agents on a Work server: https://github.com/opencx-labs/catamorphic/blob/main/skills/setup-work-server/references/harnesses.md
 - Embedding the framework in your own product: https://github.com/opencx-labs/catamorphic/blob/main/INTEGRATION.md
 - How agents are expected to work inside the repository itself: https://github.com/opencx-labs/catamorphic/blob/main/AGENTS.md and https://github.com/opencx-labs/catamorphic/blob/main/apps/desktop/AGENTS.md
@@ -181,11 +335,17 @@ titles and messages, showing a matching excerpt beside the pages and work opened
 in the profile. It searches user and assistant messages, excluding tool output
 and reasoning.
 
-Projects are ordinary folders and git repositories. Every agent turn that
-changes files creates a checkpoint commit, and any turn can be undone with
-its files. A session is a durable log of turns that every client folds the
-same way, so a turn whose machine stopped continues elsewhere on the agent's
-own conversation. Local execution uses an embedded
+Projects are ordinary folders, and Work uses Git where a folder is a
+repository; a plain folder you open stays plain until an operation needs
+Git. In a project Work created, and in a chat's own worktree, every agent
+turn that changes files creates a checkpoint commit; in a folder or
+repository you opened, Work commits nothing by itself. Undoing a turn undoes
+every later one too, and the files return in a workspace the chat owns or a
+folder nothing else changed. A session is a durable log of turns that every
+client folds the same way: when the server process that ran a turn stops,
+another picks the turn up where its sandbox survived, and otherwise the turn
+ends as interrupted and the chat continues on the agent's own conversation
+in a new turn. Local execution uses an embedded
 database and local sandboxes, so the desktop does not depend on a hosted
 Catamorphic service.
 
@@ -333,9 +493,11 @@ overwritten. (ADRs [0032](docs/decisions/0032-projects-are-bun-workspaces.md),
 
 ## Git-native work tracking
 
-Work is tracked without anyone performing git. Every agent turn that
-changed files ends in a **checkpoint commit**, its sha stamped on the chat
-message, so every reply's diff is addressable forever. Work never updates
+Work is tracked without anyone performing git. In a project Work created,
+and in a chat's own worktree, every agent turn that changed files ends in a
+**checkpoint commit**, its sha stamped on the chat message, so every reply's
+diff is addressable forever (a folder or repository you opened gets none by
+itself). Work never updates
 the default branch of a repository it did not create, or any branch there
 it did not make: sync fetches and fast-forwards, and local work reaches a
 shared repository as a `work/` branch plus a **pull request**, opened from
@@ -431,6 +593,18 @@ and the project MCP) can `restart` the turn: its attempt is killed and the same
 turn runs again, while each unfinished attempt keeps the masked tail of its
 runner's and harness's own output (ADR
 [0333](docs/decisions/0333-stalled-turns-are-visible-and-restartable.md)).
+Whatever an agent's turn waits on (an approval, a question, an elicitation) is
+a session event too, `session.request-opened`, which a workflow answers with
+`sessions.answer`; while a project automation is bound to it, an approval in a
+chat no one watches waits for that answer instead of being refused at once
+(ADR
+[0352](docs/decisions/0352-an-opened-request-is-a-session-event-automations-answer-unattended-approvals.md)).
+Setting a workspace up is a session event as well, `session.workspace-setup`:
+a project workflow binds it in its own source, the turn waits for its runs,
+and a sandbox that already set up is kept when its base moves until a run
+asks for the setup's network, so a pull request reviewer installs again only
+when a lockfile changed (`sessions.changedPaths` says which paths did) (ADR
+[0355](docs/decisions/0355-hooks-are-triggers-a-waited-event-and-setup-asks-before-it-replaces.md)).
 Archive recursively stops active work only after reporting its impact, while
 keeping the session tree restorable and searchable. Session source records
 whether a conversation began on desktop, mobile, Slack, Claude, MCP, or API.
@@ -468,12 +642,14 @@ other run the part of them its caller reaches
 
 Project automations follow the published program: each revision of `main`
 that builds and asks for no new authority goes live by itself, after the
-project's deploy workflow (named in `.work/project.json`) runs once at that
-revision; a revision that needs new consent waits for its owner. A member's
+project's deploy workflows (the ones that bind the `project.deploy` trigger
+in their source) each run once at that revision; a revision that needs new
+consent waits for its owner. A member's
 own automation follows once the member turns it on. Host project hooks can return
 per-project secrets on create and are retried on delete until done
 ([0330](docs/decisions/0330-enablements-follow-the-published-program.md),
-[0331](docs/decisions/0331-project-deploy-workflow-and-host-project-hooks.md)).
+[0331](docs/decisions/0331-project-deploy-workflow-and-host-project-hooks.md),
+[0355](docs/decisions/0355-hooks-are-triggers-a-waited-event-and-setup-asks-before-it-replaces.md)).
 
 ## Apps
 
@@ -806,15 +982,16 @@ project and adapts: a chat per Slack thread, replies posted back through a
 gateway connection whose named operations are its capabilities
 ([Connect Slack](skills/setup-work-server/references/connect-slack.md)).
 The `pull-request-reviews` pack is the larger one: a code and
-security review of every pull request, in a chat per pull request on a
-dedicated review pool, verified by running the change and reported to a
-workflow outside the sandbox. Its check shows the review in progress from
-the moment it is queued, and each finding posts as soon as it is verified.
+security review of every pull request that is not a draft, in a chat per
+pull request on a dedicated review pool, verified by running the change and
+reported to a workflow outside the sandbox. Its check shows the review in
+progress from the moment it is queued, and verified findings post while the
+review runs, a turn's first 30 on lines the diff shows.
 It queues per pull request, so overlapping turns, progress and findings
 publish commit-bound reviews, check runs and replies one at a time,
-records each commit's verdict on the review chat, stamps every write so a retry
-finds it, and leaves mutable PR descriptions, dismissals and thread
-resolution to people
+records each commit's verdict on the review chat, stamps every write that
+creates something so a retry finds it, and leaves mutable PR descriptions,
+dismissals and thread resolution to people
 ([Review pull requests](skills/setup-work-server/references/review-pull-requests.md)).
 A server no sender can reach polls instead: a workflow with `events:write`
 records events of the project's own kinds
@@ -1436,9 +1613,10 @@ disagree with the installed source, the source wins.
   (ADR 0156). Project automations follow `main`: merging on the code host
   deploys them once the project syncs, unless the revision asks for new
   authority, which waits for a person. A member's own automation follows
-  only once the member turns it on. A project's deploy workflow
-  (`.work/project.json` `deploy`) runs first, for migrations (ADRs 0330,
-  0331); do not write a watcher that updates enablements.
+  only once the member turns it on. A project's deploy workflows (the ones
+  that bind the `project.deploy` trigger in their source, turned on for the
+  project) run first, for migrations (ADRs 0330, 0331, 0355); do not write a
+  watcher that updates enablements.
 - **Workflows reach chats with `catamorphic.sessions.deliver`**, by session id
   or by a stable `key`. Clients show `attentionRequired` on the ordinary
   session list and acknowledge on open. Web Push is an optional transport,
@@ -1499,7 +1677,7 @@ Source: https://github.com/opencx-labs/catamorphic/blob/main/skills/setup-work-s
 # A first brain on one machine
 
 The shortest path from nothing to a Work brain an MCP client can connect
-to and run work on, last verified end to end on 2026-09-25. Use it when the person wants
+to and run work on. Use it when the person wants
 "a brain on this machine" and nothing exists yet. Adapt to what is present
 (read [Work server](stock-server.md) first). Never print the operator
 secret or a password.
@@ -1637,11 +1815,12 @@ is project code under `.work/`, changed through ordinary review.
 
 ## Gotchas
 
-- Build the image with the repository's Dockerfile as is: it installs with
-  `--ignore-scripts` and leaves out the repository's pinned Node, because the
-  image has only bun.
-- The image has no `curl`; send setup requests with `bun -e` inside the
-  container.
+- The repository ships no Dockerfile for the server: the image is your own,
+  built as [Your own image](../../../packages/work-server/README.md#your-own-image)
+  shows. Its minimal example installs Git and certificates beside Bun and
+  nothing else.
+- Send setup requests with `bun -e` inside the container, unless your image
+  adds another request tool.
 - The login and OAuth consent forms are browser pages and expect an `Origin`
   header. Scripts that drive them (tests, not people) must send one. The
   token endpoint accepts requests without it, as MCP clients send them.
@@ -2733,8 +2912,8 @@ A member without `program:publish` drafts the same way and ends with
 ## Agents, workers, and production systems
 
 A chat is a project agent working on the server. The member's own agent
-controls it with eight tools, the same operations the Work app, the API and
-workflows use:
+controls it with the chat tools, the same operations the Work app, the API
+and workflows use. These are the ones it uses most:
 
 | Tool | Does |
 | --- | --- |
@@ -2746,6 +2925,12 @@ workflows use:
 | `session_interrupt` | Stops the turn in progress; the chat stays open |
 | `session_close` | Ends the chat and releases its workspace |
 | `session_list` | Lists the member's chats with their state |
+
+The endpoint serves every chat operation. Beside these: `session_fork`,
+`session_spawn`, `session_archive`, `session_unarchive`, `session_restart`,
+`session_complete`, `session_reopen`, `session_stop_watcher`,
+`session_set_metadata` and `session_changed_paths`. `tools/list` shows the
+ones the scopes granted to the client allow.
 
 The loop is: `session_start`, keep working, `session_wait` with the returned
 `cursor`, then read or answer. Every changing call takes an
@@ -3170,9 +3355,9 @@ fresh one with an empty disk at any time.
    runtime, or syncs a company project, under a claim in Postgres. A deploy
    applies on every replica at once: roles and program reads follow the
    published commit. Following workflow enablements move to each published
-   revision one project at a time, after the project's deploy workflow, under
-   a per-project claim, so no two replicas move one twice or out of order
-   (ADRs 0330, 0331).
+   revision one project at a time, after the project's deploy workflows
+   (the ones that bind `project.deploy`), under a per-project claim, so no
+   two replicas move one twice or out of order (ADRs 0330, 0331, 0355).
 
 A restarted worker process connects under a new epoch. The operations it had
 in flight fail as uncertain and are never replayed; its sandboxes and chats
@@ -3407,12 +3592,11 @@ critical floor by default: its chats share one disk with its database and its
 people's files, and holding them back would free nothing. A machine whose
 free space is under its floor takes no new workspace or cache fill: the work
 waits as it does for CPU or memory, and the refusal says what the machine has
-free and keeps, and that freeing space on it is what helps. On demand it still
-counts toward the rule's `max` and is destroyed once it holds no work, and
-Work makes another machine within `max`. A rule whose machines come up short
-within 30 minutes of enrolling makes no new machines for an hour (or until
-it is written again) and says the class's disk is too small; a workflow
-class's project hears `machine.disk-too-small`. Workflow runs start down to the lower critical
+free and keeps, and that freeing space on it is what helps. The machines plan
+sees each machine's latest report, with `disk.low` set while it is under its
+floor, and decides what replaces it: the `machines-policies` on-demand policy
+lets a machine short of disk go once it holds no work, and a machine with room
+takes its place. Workflow runs start down to the lower critical
 floor (by default 1%, at most 1 GiB), so a server whose chats stopped still
 runs the workflows that free or replace machines, and nothing starts into a
 truly full disk. A cache fill reserves its cache's size. A stock server's
@@ -3423,7 +3607,9 @@ heard over 5 minutes ago (dated on arrival, not by the machine's clock) does
 not hold a machine back.
 
 The machine removes what Work left that nothing used for
-`WORK_IMAGE_RETENTION_HOURS`, hourly and at once while under its floor:
+`WORK_IMAGE_RETENTION_HOURS` of the time it ran, hourly and at once while
+under its floor (a stretch it was stopped or down does not count, so a
+machine resumed after days still has its images):
 images it pulled or built itself that no container uses and no other machine
 sharing the Docker daemon still claims (a claim is a tag each machine renews
 daily while it uses the image, ignored after a week; never its default image, one it
@@ -3438,19 +3624,20 @@ run, `exec` or cache fill on a machine under its floor says so with the
 machine's numbers (the turn's error kind is `out_of_disk`, and its attempt's
 diagnostics keep the line); output that says `ENOSPC` gets the same
 explanation, but only the machine's own measurement starts an episode. The
-first report under the floor logs it and, for a machine of a `workflow`
-class, records `machine.disk-low` once per episode for its class's project,
-with the report and the class's options; the episode ends once free space is
-back above 1.1 times the floor. `GET /_work/operator/machines` shows each
+first report under the floor logs it and records `machine.disk-low` once per
+episode, with the report: every project the machine's `for` names hears it
+as a project event, and so does the host's `machines.onEvent` where the
+server has a machines hook. The episode ends once free space is back above
+1.1 times the floor. `GET /_work/operator/machines` shows each
 machine's `disk`, `diskLowSince` and `usage.storageMb`.
 
 ## Assign a development machine to one user
 
 Environments say what work needs; they never name a machine (ADR 0167). A
 machine for one person is a worker whose principals name only them: enroll it
-with `"access": { "people": ["dana@example.com"] }`, change an enrolled
-worker's access with `PATCH /_work/operator/workers/:name`, or let a machine
-rule give every member of a group one ([above](#a-machine-for-every-person-or-team)).
+with `"for": [{ "email": "dana@example.com" }]`, change an enrolled
+worker's principals with `PATCH /_work/operator/workers/:name`, or let the
+machines plan give each person one ([A machine plan](#a-machine-plan)).
 Their chats prefer it to shared machines, nobody else's work lands on it, and
 it may run their own Claude Code and Codex sign-ins and files (ADRs 0184, 0213, 0342). Access decides placement,
 not OS accounts or network access on the machine.
@@ -3589,19 +3776,56 @@ caches (ADR 0208):
 }
 ```
 
+- `checkout.command` says how a new workspace gets the commit it stands
+  on (ADR 0353). A sandbox fetches that commit from the Work server with
+  Git: Work makes the project folder a repository whose remote `work`
+  serves the commit, its tree and its files and nothing else, and runs the
+  command there with `WORK_BASE` naming it, before setup and before the
+  chat's secrets, grants or earlier work arrive. When it ends, `HEAD` must
+  be that commit, or the turn fails with what the command printed. Without
+  one, Work runs `git fetch --depth=1 work "$WORK_BASE" && git checkout
+  --force --detach FETCH_HEAD`: every file, no history. A large monorepo
+  takes less, for example one cone without the other files' contents:
+  `"checkout": { "command": "git sparse-checkout set --cone apps/web .work
+  && git fetch --depth=1 --filter=blob:none work \"$WORK_BASE\" && git
+  checkout --detach FETCH_HEAD", "timeoutMinutes": 15 }` (15 minutes by
+  default, 240 at most). The token that lets the sandbox fetch lives in
+  the command's environment only and ends with it, so a checkout that left
+  files out cannot read them later: the command fetches what the work
+  needs, and Git says so when something asks for more. It runs again in a
+  workspace rebuilt after idle release, and when the base moves, where Git
+  sends only what the checkout lacks. The chat's own commits and uncommitted
+  files come back on top of it afterwards. Keep `.work` in a sparse cone.
+  The image's Git must be 2.31 or newer, which reads the token from the
+  command's environment. A sandbox that cannot fetch (an older Git, a
+  gateway it does not reach) gets its base uploaded instead when the
+  Environment names no command, and the server's log says why.
 - `setup.command` is a shell command run in the project folder of every
   new workspace before its first turn, once the chat's secrets and the
   member's personal files are in place, again when the command changes,
   and again when the workspace's base moves (a review chat reset to each
-  push). A workspace rebuilt after idle release runs it again. Its first
+  push), unless a project workflow listens for the setup event: then a
+  sandbox that already set up is kept and the workflow decides (below). A
+  workspace rebuilt after idle release runs it again. Its first
   failing command stops it. Output is appended to `.work-session/setup.log`
   beside the project, and the chat shows that the workspace is being set
   up. A failure, or a run longer than `setup.timeoutMinutes` (30 by
   default), is told to the agent with the end of the log; the turn goes
-  on, and setup runs again before the next turn. A member may add their
-  own `setup` in `.work/personal/environment.json`: it runs after the
-  Environment's, only in their own chats in Environments with
-  `"personalCredentials": true`, and only for turns they wrote.
+  on, and setup runs again before the next turn. The command reads what it
+  runs on and why (ADR 0354): `WORK_BASE` is the commit the workspace
+  stands on; `WORK_PREVIOUS_BASE` is the commit this sandbox's last setup
+  ran on, unset when the sandbox has not set up yet; `WORK_SETUP_REASON` is
+  `created` (a new workspace), `rebuilt` (made again, as after idle
+  release), `base-moved` or `changed` (the command changed), the reason
+  the setup event carries. A setup on its own
+  network (below) reads them too. An install that takes minutes can skip
+  what did not change, such as `[ -n "${WORK_PREVIOUS_BASE:-}" ] && git
+  diff --quiet "$WORK_PREVIOUS_BASE" "$WORK_BASE" -- pnpm-lock.yaml ||
+  pnpm install --frozen-lockfile`, where the checkout holds both commits.
+  A member may add their own `setup` in `.work/personal/environment.json`:
+  it runs after the Environment's with the same variables, only in their
+  own chats in Environments with `"personalCredentials": true`, and only
+  for turns they wrote.
 - `setup.network.allow` lists the only hosts the Environment's setup
   reaches while it runs (ADR 0257), for an Environment whose `network` is
   `gateway` or `allowlist`; `setup.secrets` names the Environment's secrets
@@ -3611,7 +3835,9 @@ caches (ADR 0208):
   workspace's base commit alone, with no grant, gateway variable or other
   secret, widened to those hosts (not even the gateway), and narrowed again
   before the session's work, grants, secrets and files arrive; a setup that
-  must run again gets a new sandbox in the same Allocation. Every chat's
+  must run again gets a new sandbox in the same Allocation, at once where
+  no workflow listens for the setup event, and when a run asks where one
+  does (below). Every chat's
   workspace stands on a commit (the ref a delivery gave it with
   `workspace: { ref }`, else the repository's default branch), so every
   chat runs it; a chat whose sandbox holds its owner's sign-in from the
@@ -3645,16 +3871,66 @@ caches (ADR 0208):
   Claude Code loads no settings files there; an ACP agent needs
   `"acp": { "shell": true, "projectConfig": false }` in its definition,
   which OpenCode cannot honestly state.
-- `setup.workflow` names a project workflow Work runs after `setup.command`,
-  at the same points, before the turn (ADR 0324): `"setup": { "command":
-  "pnpm install --frozen-lockfile", "workflow": "prepareReview" }`, or a
-  workflow alone. Enable it for the project as a project automation; it
-  runs with the connections and permissions consented there, and one no one
-  enabled fails the setup. It typically calls `exec` to run commands in the
-  workspace being set up: `in: "setup"` on the setup's network as above,
-  `in: "session"` on the chat's own. `$WORK_PROGRAM` names a read-only copy
-  of the run's `.work/` folder for trusted files. A failure or timeout is a
-  failed setup. Chats in folders on people's computers do not run it.
+- A project workflow sets workspaces up by binding the setup event in its
+  own source (ADR 0355): `triggers: [trigger("session.workspace-setup",
+  {})]`, with `where` to narrow it, such as `{ where: { payload: { session:
+  { key: { $prefix: "pr-" } } } } }`, enabled as a project automation.
+  `setup.workflow` was removed. An Environment names no workflow, a manifest
+  that still has the field is invalid and says to bind the trigger, and
+  `setup` takes `command`, `timeoutMinutes`, `network` and `secrets`, with
+  or without a command. Work records the event where setup is due, after
+  `setup.command` where it ran one, and the turn waits for every run the
+  event starts for a project automation, within `setup.timeoutMinutes`.
+  Several listening workflows all run, and the turn goes on when all have
+  ended. A run that fails or is canceled, a listener that could not start,
+  or the deadline (runs still going are canceled) is a failed setup: the
+  agent is told, the turn goes on, and setup is asked again before the next
+  turn. The event's `input.payload.detail` has `reason`, `environment`,
+  `workspace: { ref, commit }`, `previous: { commit } | null` (the base
+  this sandbox last set up on) and `sandbox`. A workflow decides by the
+  operations it calls, never by what it returns. `exec` with `in: "setup"`
+  runs on the setup's network as above and is accepted only from a run the
+  chat's setup event started; `in: "session"` runs on the chat's own.
+  `$WORK_PROGRAM` names a read-only copy of the run's `.work/` folder for
+  trusted files; `cp` keeps that mode, so `cp -f` replaces an earlier copy.
+  A member's own automation may bind the event, but the turn never waits
+  for it and it may not run commands `in: "setup"`. A project automation
+  hears a member's own chat only when it declares `sessions:write`; the
+  project's own chats need nothing extra. Chats in folders on people's
+  computers record no setup event. The attempt's `setup.workflow` phase
+  (ADR 0354) is the time the turn waited for the event's runs.
+- `sandbox` in that event says what Work did. `"new"`: the sandbox has not
+  set up before (Work made it for this turn, or its earlier setup failed),
+  and Work ran `setup.command` in it first. `"kept"`: the
+  chat already set this sandbox up, and setup is due because the base moved
+  or the command changed. Work replaced nothing and did not run
+  `setup.command` again; it moved the checkout to the new base in place
+  (Git sends what it lacks, and ignored files such as installed packages
+  stay). A sandbox is not kept while another session's turn runs in the
+  workspace: it is replaced as before. If a run then calls `exec` with `in: "setup"` and the setup has a
+  network of its own, Work makes a new sandbox at that point (same
+  Allocation, base checked out, `setup.command` run in it on that network)
+  and runs the command there. Later `in: "setup"` calls of the same setup
+  use it, and the chat's saved work and credentials arrive after. What a
+  run did in the kept sandbox before asking is lost with it, so network
+  work goes first. If no run asks, the sandbox, its checkout and what setup
+  installed stay, and setup is recorded done for the new base. `in:
+  "session"` never asks for a new sandbox, and without a setup network
+  `in: "setup"` runs in place. To decide,
+  `host["catamorphic.sessions"].changedPaths({ sessionId, from, to })`
+  answers `{ paths, truncated, complete }` from the session's copy on the
+  control plane: at most 2000 paths, and `complete: false` with no paths
+  when the copy lacks a commit, to be read as "everything may have
+  changed". A workflow compares `previous.commit` with `workspace.commit`
+  and asks only when a lockfile changed. The `session-workflows` skill and
+  the `pull-request-reviews` pack's skill each hold a worked example.
+- This changed what a push costs. Where a workflow listens, a push no
+  longer reruns `setup.command` by itself in a sandbox that already set up:
+  the workflow asks for the setup's network to have it run again. Where
+  nobody listens, nothing changed: every push replaces the sandbox of an
+  Environment whose setup has a network and reruns the command. A kept
+  sandbox reviews a later revision where an earlier revision already ran
+  code. That is the workflow's choice, and there is no other switch.
 - `volumes` name directories kept on the machine for each owner (a member,
   or the project for its own chats and runs) and project: the owner's next
   sandbox on that machine mounts the same directory, and nobody else's does.
@@ -3765,7 +4041,10 @@ it delivered (`deliver({ key, audience: "project", approvers: { members: [...],
 roles: ["reviewer"] } })`). They get a notification, the chat appears for
 them, and they may answer its approval card without otherwise holding the chat.
 It waits `approvals.waitMinutes` (30 by default) and then is denied with a
-reason. A chat with no approvers refuses at once.
+reason. A chat with no approvers refuses at once, unless a project automation
+listens for its requests (`session.request-opened`, ADR 0352): the approval
+then waits for that automation's answer, `approvals.waitMinutes` where the
+Environment sets it, else two minutes.
 
 ## Terminals and previews
 
@@ -3856,6 +4135,1424 @@ A package downgrade cannot undo forward-only database migrations. Follow the
 release's recovery plan, which may require restoring the database and matching
 application version. Hosts with unattended rollout requirements can automate
 these existing controls in their own deployment system.
+
+## Claude Code, Codex and ACP agents as project agents on a Work server
+
+Source: https://github.com/opencx-labs/catamorphic/blob/main/skills/setup-work-server/references/harnesses.md
+
+# Harnesses on the server: Claude Code, Codex and ACP agents
+
+A project agent may be Claude Code, Codex, or any agent that speaks the
+Agent Client Protocol (OpenCode, Hermes) instead of the built-in agent
+(ADRs 0180, 0255). The CLI runs inside the chat's sandbox, on a worker or
+on the control plane, and reaches its model through the gateway with the
+chat's grant. The model key stays in the control plane's vault; the sandbox
+holds only the grant, which stops working when the chat closes.
+
+Members can also run Claude Code and Codex on **their own Claude and
+ChatGPT subscriptions**, signed in from the Work app on a machine of their
+own (ADRs 0199, 0213, 0342): see
+[Members' own sign-ins](#members-own-sign-ins) below.
+
+## 1. Connect the model key
+
+`anthropic` and `openai` are built-in connection kinds. An administrator
+creates the service connection and enters the key through the form (see
+[Service connections and administrators](secrets-and-gateway.md#service-connections-and-administrators)):
+
+1. `POST /_work/operator/service-connections` with
+   `{ "name": "anthropic", "providerKind": "anthropic" }`.
+2. `POST …/:id/authorize`, then `POST …/authorize/complete` with
+   `{ "authorizationId", "fields": { "apiKey": "…" } }`.
+
+For OpenRouter, a self-hosted OpenAI-compatible server, or a provider at
+another base URL, declare the kind in `WORK_GATEWAY_CONFIG` first:
+
+```json
+{ "type": "model", "kind": "openrouter", "displayName": "OpenRouter",
+  "api": "openai", "baseUrl": "https://openrouter.ai/api/v1" }
+```
+
+`api` is `anthropic` (Messages, for Claude Code) or `openai` (Responses and
+Chat Completions, for Codex and most ACP agents). An entry with kind
+`anthropic` or `openai` replaces the built-in one. The server's own
+`OPENROUTER_API_KEY` serves only its built-in assistant on the control
+plane, and the server's own `ANTHROPIC_API_KEY` (and the other key
+variables) only the built-in assistant and any guards your server adds;
+harnesses never receive them.
+
+### Pin what requests carry: your own server image
+
+Without a rewrite, the gateway forwards what the agent sends. An aggregator
+such as OpenRouter routes a request to whichever providers it names, so
+routing policy belongs in your control-plane code. Add a model request
+rewrite (ADR 0256) to your own entry point
+([deployment guide](../../../packages/work-server/README.md#your-own-image),
+ADR 0294):
+
+```ts
+import {
+  createWorkServer,
+  defineModelConnectionProvider,
+  lanAddresses,
+  type ModelRequestRewrite,
+  startMdnsResponder,
+  workServerConfigFromEnv,
+} from "@catamorphic/work-server";
+
+// OpenRouter, serving completions and the model list only.
+const openrouter = defineModelConnectionProvider({
+  kind: "openrouter",
+  displayName: "OpenRouter",
+  api: "openai",
+  baseUrl: "https://openrouter.ai/api/v1",
+  paths: ["/chat/completions", "/models"],
+});
+
+// Fallback models, routes, presets and plugins reach past `provider`.
+const DROPPED = new Set(["models", "route", "preset", "plugins"]);
+
+// Whatever an agent asks: these providers only, no data kept, no fallbacks.
+const pinProviders: ModelRequestRewrite = {
+  name: "pin-openrouter-providers",
+  kinds: ["openrouter"],
+  rewrite: ({ body }) => ({
+    ...Object.fromEntries(
+      Object.entries(body).filter(([field]) => !DROPPED.has(field)),
+    ),
+    provider: {
+      only: ["<provider slug>"],
+      allow_fallbacks: false,
+      data_collection: "deny",
+      zdr: true,
+    },
+  }),
+};
+
+// …and in the file's createWorkServer call:
+//   hooks: { connectionProviders: [openrouter], modelRequestRewrites: [pinProviders] },
+```
+
+A rewrite gets the method, the path, the headers (read-only), the parsed
+body, and who calls (tenant, project, alias, provider kind, connection,
+whose key, session), and returns the body to send or throws
+`ConnectionActionRefusedError` to refuse. Rewrites run in order, before the
+binding's model allowlist and the guards, so those judge the body that is
+sent; each is bounded by the guard timeout, and a slow or failing one
+refuses the call. A connection with a rewrite serves JSON bodies only: one
+it cannot parse, or one sent content-encoded, is refused, and every refusal
+is audited. What `provider` does not reach belongs in the same rewrite:
+OpenRouter's server tools (web search) and PDF parsing by a plugin provider
+send content elsewhere, so drop those entries too, and allow exact model
+ids in the binding.
+
+## 2. Bind it in the Environment
+
+```json
+"environments": {
+  "build": {
+    "pool": { "pool": "build" },
+    "workloads": ["agent"],
+    "image": ".work/images/harness.Dockerfile",
+    "connections": {
+      "anthropic": { "provider": "anthropic", "principal": "service", "service": "anthropic",
+                     "model": { "allow": ["claude-*"] } }
+    }
+  }
+}
+```
+
+- `model.allow` lists model id patterns the alias serves; absent, any. With
+  it, every POST must name an allowed model, and every model it may fall
+  back to (OpenRouter's `models`). A `*` stops at `:` and `@`, so
+  `deepseek/*` serves no `:online` variant or `@preset`; name those to
+  allow them. Prefer exact ids.
+- The gateway passes the provider's API through: any method and path below
+  the base URL, the body byte for byte unless the connection rewrites it,
+  and the answer streamed back. It adds the stored key and drops the
+  caller's key, cookies, and hop-by-hop and forwarding headers. A rewrite
+  runs first, so `model.allow` and guards judge the body that is sent.
+- A custom server's guards review every call as connection kind `model`
+  (`kinds: ["model"]`), action the method and path (`POST v1/messages`,
+  `GET v1/models`), with the provider, model, and stream, never the prompt.
+  Restrict endpoints or spending there, for example by summing `model_usage`.
+  Work has no budgets or price tables of its own.
+- Usage is read from each answer as it passes: Anthropic Messages, OpenAI
+  Responses, and Chat Completions when the harness asks for
+  `stream_options.include_usage`. An answer the gateway cannot read counts
+  zero. When the answer says what the provider charged (OpenRouter's
+  `usage.cost`), `model_usage.cost_usd` keeps it; otherwise it is null.
+- Each call's span carries its project, chat, turn, agent, tokens and
+  reported cost under OpenTelemetry's GenAI names (see `OBSERVABILITY.md`).
+  Workflows read a chat's totals, with the subsessions they may read, through
+  `host["catamorphic.sessions"].read({ key, family: true, include: ["usage"] })`; clients use
+  `GET /api/projects/:projectId/agent/sessions/:sessionId/usage?family=true`.
+
+## 3. Put the CLI in the image
+
+The harness runs the `claude` or `codex` command it finds on the sandbox's
+PATH, or an ACP agent's own command. Sandboxes need bash, git, `base64`,
+`tail`, and `mkfifo` besides:
+
+```dockerfile
+# .work/images/harness.Dockerfile
+FROM node:26-bookworm
+RUN apt-get update \
+  && apt-get install -y --no-install-recommends git ca-certificates \
+  && rm -rf /var/lib/apt/lists/*
+RUN npm install -g @anthropic-ai/claude-code @openai/codex opencode-ai
+```
+
+In an Environment with restricted egress, bake in whatever the agent would
+download on first use (OpenCode's provider packages, for example), since
+the sandbox reaches only the gateway.
+
+Microsandbox machines build and boot that image. A local-process worker runs
+commands on its own machine, so install the CLIs there (for the Work image,
+a derived image `FROM` it that adds them to the PATH). Work runs the harness
+through its agent runner, a single file it uploads into the sandbox and runs
+with Bun or Node (ADR 0198): the Work image has Bun, and microsandbox
+installs Node in an image that has neither.
+
+## 4. Define the agent
+
+`.work/agents/coder.json`:
+
+```json
+{
+  "version": 1,
+  "name": "Coder",
+  "kind": "claude-code",
+  "model": "claude-sonnet-5",
+  "credentials": { "source": "connection", "connection": "anthropic" },
+  "environment": { "allowed": ["build"], "preferred": ["build"] }
+}
+```
+
+`kind` is `claude-code`, `codex` or `acp`; `credentials.connection` names
+the model alias of the agent's Environment (its API must match the
+harness).
+
+An ACP agent names its command, and runs only on a model connection:
+
+```json
+{
+  "version": 1,
+  "name": "Reviewer",
+  "kind": "acp",
+  "acp": { "command": ["opencode", "acp"] },
+  "model": "deepseek/deepseek-v4.1-flash",
+  "credentials": { "source": "connection", "connection": "openrouter" },
+  "environment": { "allowed": ["review"], "preferred": ["review"] }
+}
+```
+
+The agent keeps its key for as long as it runs, while the chat's grant is
+renewed every 20 minutes, so Work serves the connection on the sandbox's
+loopback for the turn under a key of its own and reads the grant for each
+request. The endpoint closes with the turn, so anything the agent left
+running loses its model. The agent finds it three ways: ACP's
+`providers/set` when it takes providers from its client (providers that
+speak another API are turned off); the variables `WORK_MODEL_BASE_URL`,
+`WORK_MODEL_API_KEY`, `WORK_MODEL_API` and `WORK_MODEL` (the definition's
+`model`), plus `OPENAI_BASE_URL` and `OPENAI_API_KEY` (or `ANTHROPIC_*`);
+and the definition's `model` chosen through the agent's model option, when
+it offers one (the chat shows a notice when it offers models but not that
+one).
+Processes the agent starts inherit the variables. For
+OpenCode, a configuration the command names points a provider at them:
+
+```json
+{
+  "$schema": "https://opencode.ai/config.json",
+  "provider": {
+    "work": {
+      "npm": "@ai-sdk/openai-compatible",
+      "options": { "baseURL": "{env:WORK_MODEL_BASE_URL}", "apiKey": "{env:WORK_MODEL_API_KEY}" },
+      "models": { "deepseek/deepseek-v4.1-flash": {} }
+    }
+  },
+  "model": "work/deepseek/deepseek-v4.1-flash"
+}
+```
+
+with the file in the image and
+`"command": ["env", "OPENCODE_CONFIG=/etc/opencode/work.json", "OPENCODE_DISABLE_PROJECT_CONFIG=1", "opencode", "acp"]`.
+In a review sandbox the repository is the pull request's, so the agent's
+settings come from the image, not the checkout. Its plugins do not:
+OpenCode loads them from the checkout whatever its settings say (see
+[Commands apart from the agent](#commands-apart-from-the-agent)).
+
+The definition's `effort` (or the chat's, or a delegation's) is set
+through the agent's thought level option after the model, since an agent's
+levels follow its model: OpenCode offers its model's variants as "Effort".
+A level the agent does not offer, or refuses, leaves the turn at the
+agent's own setting, and the chat shows a notice saying which levels it
+offers (ADR 0328). A turn's usage is what the agent reports: its tokens in
+its prompt answer, its context size, and the session cost it reports in
+USD less what it reported before the turn. A model call the provider
+refuses for now (rate limited, overloaded) shows in the chat as the
+provider retrying, until the agent's next output. On a server
+the ACP command needs no member's approval: it runs in the sandbox, which
+is the boundary, wherever the machine isolates; on a trusted local-process
+worker it runs on that machine itself.
+`sandboxing` works as for every agent: the sandbox is the boundary, and core
+decides what leaves it (ADR 0182). The harness's own permission mode is a
+separate `harnessPermissions` field in its native values:
+`{ "permissionMode": "auto" }` for Claude Code (`default`, `acceptEdits`,
+`plan`, `auto`, `dontAsk`, `bypassPermissions`; default `acceptEdits`), or
+`{ "sandbox": "workspace-write", "approvals": "never" }` for Codex (default
+`danger-full-access`, since the Work sandbox is the boundary). Both settings
+are in the definition's consent hash. The repository's `CLAUDE.md` and
+`.claude/` apply as in the CLI.
+
+### Commands apart from the agent
+
+An Environment with `"commands": { "separate": true }` runs everything the
+agent's shell runs in a command container beside the agent's, sharing only
+the checkout (ADR 0332), so code from the repository cannot read the
+chat's grants or call its model or Work's tools. Each harness takes it its
+own way:
+
+- **Claude Code** runs Bash, Monitor and background tasks through Work's
+  shim (`CLAUDE_CODE_SHELL`), finds Work's `git` first on its `PATH`, and
+  loads no settings files and only Work's MCP servers: the checkout's
+  `CLAUDE.md` and `.claude/` (hooks, MCP servers, skills, permissions)
+  would run or steer it from the repository, so they are not read there.
+  It reaches its model through the runner's loopback endpoint on a key
+  for that turn alone. Its file tools resolve links and stay in the
+  checkout and its temporary folder.
+- **ACP agents** run there only under a contract their definition states,
+  since Work cannot see inside them: every way the agent runs code goes
+  through `$SHELL` (`"shell": true`), and it loads no configuration,
+  plugins, MCP servers, language servers, formatters or instructions from
+  the checkout (`"projectConfig": false`), with `"env"` naming the
+  variables that make it so, which Work sets on its process. Work points
+  `SHELL` at the shim and puts its `git` first on `PATH`. Without both the
+  turn is refused. OpenCode does not qualify: version 1.19.5 loads plugins
+  from the checkout's `.opencode/` folder and `opencode.json` whatever
+  `OPENCODE_DISABLE_PROJECT_CONFIG` says, so run it only in Environments
+  that run commands beside the agent, where the repository's code can
+  reach what the agent holds.
+- **Codex** is refused: it picks its own shell, so its commands cannot be
+  sent apart. Use it in Environments that run commands beside the agent.
+- **The built-in agent** runs on the control plane; its tools already run
+  in the command container.
+
+In the agent's container Work's runner runs as root and the harness as
+uid 10001, which owns none of the checkout (it edits it through gid
+10001). The runner's folder, with the turn's model grant, is root's alone,
+and the shim and the harness's configuration home are root's and only
+readable, so a link the repository's code swaps in the checkout leads a
+harness's file tools nowhere its user may not go. Every `git` in the
+image is replaced there by Work's, so Git named by any path runs in the
+command container, whoever owns the checkout. The container runs with
+no-new-privileges, so a setuid program left in the checkout runs as the
+harness. Work's shim starts in its own folder, on Node where the image has
+it (else Bun with no configuration or `.env` files), and an ACP launcher
+starts in the harness's home, so a `bunfig.toml`, `.npmrc` or `.env` in
+the checkout loads into neither. So do the stdio MCP servers Work gives an
+agent, so `npx`, `bunx` or `uvx` there never resolve the checkout's
+`node_modules/.bin`, `.npmrc`, `bunfig.toml` or `uv.toml`.
+
+What it does not cover:
+
+- The agent still reads what the repository's code wrote, links included,
+  so hostile content can talk it into misusing its own authority (its
+  model, its Work tools, the connections it holds).
+- A link can still lead a harness's file tools to what its own user holds:
+  its cache home and transcripts, its loopback key (which serves only that
+  turn, only on its loopback), and a member's sign-in when it runs on one.
+  A harness that runs programs from its cache home could be led to plant
+  one there.
+- Docker's volume driver does not apply `nosymfollow` to the shared
+  checkout under runc or gVisor (tested), so the Claude Code hook and the
+  harness's own user carry that instead.
+- An ACP agent is trusted on its definition's word (`shell`,
+  `projectConfig`).
+- `$WORK_PROGRAM`'s copy on the command side is only as trustworthy as the
+  command container once the repository's code ran; give the agent the
+  path of its own copy.
+
+## Verify
+
+From a chat with the agent: it edits a file and runs a command; `env` in
+the sandbox shows `ANTHROPIC_BASE_URL` (or the Codex provider) pointing at
+`<WORK_PUBLIC_URL>/api/gateway/model/<alias>`, or for an ACP agent
+`WORK_MODEL_BASE_URL` on `127.0.0.1` with only the loopback key, never the
+grant or the provider's key; the audit lists
+`connection.model` calls; after closing the chat, its grant is refused. If an
+Environment restricts egress, the gateway's host is always reachable.
+
+## Members' own sign-ins
+
+A developer can run Claude Code on **their own Claude subscription** and
+Codex on **their own ChatGPT subscription** in their own chats, and bring
+files the repository never tracks (`.env`, `apps/api/.env.local`). A
+sign-in stays on the machine it was made on (ADRs 0199, 0213, 0342): the
+harness's own unmodified login runs on a machine of the member's own, into
+a home for them on that machine's disk. Work never reads, copies, uploads,
+stores or forwards it; the machine reports only that the member is signed
+in (`sign-in:claude-code:<member id>`, `sign-in:codex:<member id>`).
+
+**What Anthropic's terms say, and what they leave to you.** Anthropic's
+Claude Code legal page
+(<https://code.claude.com/docs/en/legal-and-compliance>, read 2026-11-20)
+forbids third parties from offering Claude.ai login in their own
+applications, routing requests through plan credentials on behalf of users,
+and collecting, storing or intermediating Claude.ai credentials or session
+tokens. It says that does not prevent an end user from signing in to the
+unmodified Claude Code binary with their own Claude subscription, including
+where a platform hosts Claude Code, when the binary is unmodified with none
+of its authentication methods removed, disabled or restricted, each person
+authenticates with their own credentials and is billed directly, nobody
+pays for, resells or intermediates usage, and plan limits assume ordinary,
+individual usage. Work is built to those conditions: the machine's own
+`claude` runs its own login, the member finishes Anthropic's own browser
+flow themselves, and Claude Code talks to Anthropic directly. This is our
+reading of that page, not an approval by Anthropic. Enforcement is at
+Anthropic's discretion, and whether a given use is allowed under its terms
+(or OpenAI's, for Codex) remains the operator's responsibility.
+
+**One person's account per machine.** A provider meters a plan by account
+across every surface, and one address signed in to several people's
+accounts looks like a shared or resold account however well the sandboxes
+are isolated. So a member signs in only on a machine of their own:
+
+- a worker whose principals name only them (`{ "for": [{ "email": "ada@example.com" }] }` at enrollment),
+  such as one the host plan keeps for every active member
+  ([cluster deployment](cluster-deployment.md)); or
+- a single server's own machine whose operator set
+  `WORK_PERSONAL_CREDENTIALS=accept` (a single person's server): the first
+  member to sign in there holds it.
+
+A machine never takes a second person's login of either harness, from the
+app or a terminal; one person may hold both a Claude Code and a Codex
+sign-in there. A company that wants Claude Code or Codex for everyone on
+shared machines uses keys: a model connection through the gateway, or a
+member's own API key as their personal connection.
+
+**The machine has to persist.** A sign-in lives on one machine's disk, so
+it needs a machine that stays: a desk the host plan keeps for the member, or a
+hand-enrolled worker whose principals name only that person. A machine created
+on demand and destroyed when idle loses the sign-in with its disk. A stop
+keeps it and a reset deletes it.
+
+To allow sign-ins, an administrator needs both of these:
+
+1. An Environment that allows them:
+   `"environments": { "mine": { "pool": { "owner": "ada" }, "workloads": ["agent"], "personalCredentials": true } }`.
+   The implicit `default` Environment does not.
+2. A machine of the member's own, as above.
+
+**Members sign in from the app.** In the Work app, a connected project's
+Remote environment lists the member's own machines under Sign-ins, with a
+row for each harness. A pending, denied, cancelled, expired or failed login
+never replaces the member's sign-in, and a machine that restarts forgets
+pending logins. **Sign out** deletes that harness's home from that machine.
+
+- **Sign in to Claude Code** makes the machine run `claude auth login` in a
+  fresh home. The app shows the link it printed; the member opens it in
+  their own browser, signs in to Claude there, and pastes the code the page
+  gives them into the app, which the machine hands to the login. The code
+  travels sealed to the machine (ADR 0207) and is never logged, stored or
+  shown again. The machine needs `claude` on its `PATH`.
+- **Sign in to Codex** makes the machine run `codex login --device-auth`.
+  The app shows Codex's link and one-time code, and the member enters the
+  code in their own browser and approves. Device-code sign-in must be on
+  for the member's ChatGPT account (ChatGPT Settings, Security), and
+  allowed by the workspace administrator on a business plan; when it is
+  off, Codex refuses and the app shows its words.
+
+Either way the token is issued to the harness on that machine and never
+leaves it.
+
+An operator can do the same in a terminal on the machine (the member
+completes the login; the operator never sees a token):
+
+```bash
+docker exec -it work-worker work worker sign-in claude-code --member <member id>
+docker exec -it work-worker work worker sign-in codex --member <member id>
+work worker sign-ins                                     # who is signed in here
+work worker sign-out claude-code --member <member id>    # remove it from this machine
+```
+
+Outside the image, `bun apps/server/src/worker.ts sign-in ...` does the
+same. It runs `claude auth login` with `CLAUDE_CONFIG_DIR`, or `codex login
+--device-auth` with `CODEX_HOME`, at
+`<WORK_DATA_DIR>/sign-ins/<harness>/<member id>`; login arguments after
+`--` replace the default ones, so every sign-in method the CLI has stays
+available. Claude Code is the machine's own `claude`; Codex is the
+machine's own `codex` or the one the image carries. `<member id>` is the
+member's Work user id (`GET /api/me` as them). A running worker reports a
+new or removed sign-in within seconds; the server's own machine does too.
+Claude Code on macOS keeps its sign-in in the Keychain rather than its
+home, so these sign-ins are for Linux machines: on a Mac the login reports
+that it left no sign-in.
+
+A chat runs on a member's sign-in only when all of this holds, and every
+turn checks it again:
+
+- the machine reports the chat owner's sign-in (placement takes no other
+  machine), and it is the owner's own machine as above;
+- the machine isolates the member: a worker whose access names only them, or
+  a local-process machine whose operator sets `WORK_PERSONAL_CREDENTIALS=accept`;
+- the turn is the owner's own message: never a project chat, another
+  member's message, an administrator's, or an automation's delivery.
+
+Members then see the agents **Claude Code** and **Codex** (ids
+`project:<projectId>:claude-code` and `project:<projectId>:codex`; a role
+must name them or `*`). A committed definition can run on the member's
+sign-in too: `"credentials": { "source": "personal" }` with `kind`
+`claude-code` or `codex`. The harness runs in the sandbox with its home
+mounted from the machine (microsandbox and containers: a read-write bind
+mount of that one member's home; local-process: a link to it), so its own
+token refresh keeps working and nothing leaves the machine. The harness in
+the sandbox has to run as a user that can write that home: the user the
+worker runs as, or root. It talks to its provider directly: no gateway, no
+organization key. Claude Code on a sign-in is started without
+`ANTHROPIC_API_KEY`, `ANTHROPIC_AUTH_TOKEN`, `ANTHROPIC_BASE_URL` or
+`CLAUDE_CODE_OAUTH_TOKEN`, whatever a project secret or an Environment
+sets, so nothing redirects it to another credential; the last three cannot
+be project secrets at all. Cloudflare sandboxes refuse sign-ins.
+The mounted home holds the harness's refresh token, which code the agent
+runs can read, as on the member's own computer: allow sign-ins only in
+projects whose code the member would run on their own machine, and restrict
+the Environment's egress (`network.egress: "allowlist"`). Codex is told to
+keep its sign-in in its home's own file.
+
+Listed files work as before: the member's desktop sends the files named in
+the project's `.work/personal/environment.json`
+(`{ "files": [".env", "apps/api/.env.local"] }`); the server seals them and
+writes them only into that member's own chats, at their repository paths,
+listed in `.git/info/exclude`. `GET /api/projects/:id/personal-environment`
+(their own token) shows each file's path and size, never a value; `DELETE`
+forgets them. Values such as each engineer's own API key belong in project
+secrets with a value per member instead, which reach the agent and its shells
+as environment variables ([secrets in Environments](secrets-and-gateway.md#secrets-in-environments)).
+
+What the machines need:
+
+- The CLI: on the machine's `PATH` for local-process (the server advertises
+  `harness.claude-code` / `harness.codex` when it finds `claude` / `codex`),
+  or in the Environment's `image` for microsandbox (see step 3 above).
+- Egress to the providers: `api.anthropic.com`, `claude.ai`, `claude.com`,
+  `platform.claude.com` and `console.anthropic.com` for Claude Code;
+  `chatgpt.com` and `api.openai.com` (and `auth.openai.com`) for Codex. With
+  `network.egress: "allowlist"`, list them. The machine itself needs the
+  same hosts for the login.
+
+## Limits
+
+- An ACP agent runs one process per turn and cannot be steered mid-turn: a
+  message sent while it works restarts the turn with it (ADR 0241).
+- An ACP agent's session lives in its sandbox. When the sandbox is
+  replaced (idle release, a lost machine, a new base), the next turn starts
+  a new session handed the conversation: a summary, plus the chat's
+  accepted results and the requests no result answers yet, verbatim, in
+  at most half of it (ADR 0328). Work does not carry the agent's own store.
+- A reopened ACP session reports no cost for the turn unless the agent
+  reported its total before the turn; tokens and context still show.
+- Model usage on a member's own sign-in comes from the harness's reports,
+  not from gateway rows.
+
+## Connecting GitHub
+
+Source: https://github.com/opencx-labs/catamorphic/blob/main/skills/setup-work-server/references/connect-github.md
+
+# Connect GitHub
+
+GitHub is an ordinary connection on a Work server (ADR 0177). The
+organization's authority is a GitHub App installation, connected once as the
+`github` service connection. Through it Work attaches company repositories,
+syncs what their default branches accept, opens pull requests for members'
+proposals, and gives agents and workflows GitHub actions (REST calls, pull
+request files, reviews with inline comments, check runs, issue comments)
+with tokens minted per call and narrowed to one repository. Nobody pastes a
+personal token, and no credential reaches an agent or a sandbox.
+
+## Choose an App
+
+Every Work server gets its **own private App**, owned by the organization
+whose repositories it serves and installed only there. Create one for each
+person setting up a company brain; never connect the public **Work Desktop** App
+(the one the desktop signs people in with) as a server's `github`
+connection, and never ask its owners for its key. Two reasons:
+
+- A server acts through installation tokens minted with the App's private
+  key. Anyone can install a public App, so its key reaches every
+  organization that did; a private App's key reaches only this one.
+- An App has one webhook URL. A private App delivers straight to this
+  server; a shared one could reach only a single server.
+
+Two ways to get the private App:
+
+- **Register it from a manifest** (below, recommended): the server creates
+  it with the right permissions and events, keeps its key in the vault
+  without anyone handling it, and points its webhook at a project.
+- **Connect a private App the organization already created** (below): its
+  App ID, a private key generated for this server, and its installation.
+  Generate the key on the App's settings page and hand it only to the
+  server; delete keys that are no longer in use.
+
+The App needs these repository permissions: contents (write), pull requests
+(write), checks (write), issues (write), metadata (read); and members (read)
+on the organization. It subscribes to pull request, pull request review, pull
+request review comment, issue comment, check suite, check run, and push
+events.
+
+## Register an App from a manifest
+
+GitHub only accepts a manifest from a person's browser. The setup agent
+starts the registration on the loopback operator listener; the person
+finishes it in their browser on the server's public URL
+(`WORK_PUBLIC_URL`), which GitHub returns to.
+
+1. Start the registration (inside the container, as for other operator
+   operations):
+
+   ```bash
+   docker exec work-brain bun -e '
+   const secret = require("fs").readFileSync("/data/operator-secret", "utf8").trim();
+   const r = await fetch("http://127.0.0.1:4701/_work/operator/github/app", {
+     method: "POST",
+     headers: { authorization: "Bearer " + secret, "content-type": "application/json" },
+     body: JSON.stringify({ name: "Work Acme", organization: "acme", projectId: "<project id>" }),
+   });
+   console.log((await r.json()).url);
+   '
+   ```
+
+   `name` must be unique on GitHub. Leave out `organization` to register
+   under the person's own account, and `projectId` to register without a
+   webhook. The answer is a one-time link on the public URL, valid for an
+   hour; the link itself is the authority, so hand it only to the person
+   who will create the App.
+2. The person opens the link, confirms the App on GitHub (an organization
+   owner, for an organization App), then installs it and chooses
+   repositories. With a project, choose that project's repository: the
+   App's one webhook feeds this one project (see below).
+3. GitHub returns to the server, which stores the App's key in the vault and
+   connects the installation as the `github` service connection. With a
+   project, the webhook secret is stored as that project's
+   `GITHUB_WEBHOOK_SECRET` once the project declares it (the trigger library
+   declares it with `use: "webhook"`, so it verifies deliveries and never
+   reaches a run); otherwise the page shows it once to set after the library
+   lands. The page also shows the App's OAuth client (client ID and secret)
+   once, for members' own accounts (see below); Work keeps no copy.
+
+Each step of the link works once, on any replica: the registration is kept
+in the database (the App's key sealed in the vault until the installation is
+connected), so a replayed or forwarded link finds nothing left to do.
+
+## Use an existing App
+
+Create and authorize the service connection with the operator API (or in
+the app as an organization administrator):
+
+1. `POST /_work/operator/service-connections` with
+   `{ "name": "github", "providerKind": "github" }`.
+2. `POST /_work/operator/service-connections/:id/authorize` returns a form.
+3. `POST …/authorize/complete` with
+   `{ "authorizationId", "fields": { "appId", "privateKey", "installationId" } }`
+   (or `"owner"`, the account the App is installed on, instead of the
+   installation ID). The server checks the installation before storing it.
+
+Authorizing again rotates the key. Name a project service connection
+`github` for a project whose repositories belong to another App.
+
+## Point the webhook at a project
+
+A project receives GitHub events on its `github` webhook URL, verified with
+`GITHUB_WEBHOOK_SECRET` by the GitHub trigger library in the
+`writing-workflows` skill (`.work/triggers/github.ts`). After a workflow
+binding that library is deployed and enabled, `GET
+/api/projects/:projectId/webhooks` shows the URL; set it as the App's webhook
+URL with the App's webhook secret, and store that secret as the project
+secret the library declares with `use: "webhook"`: the control plane checks
+deliveries with it, and no run ever receives it. The desktop needs no
+webhook: its watchers poll GitHub with the person's own connection and
+record the same events.
+
+A server GitHub cannot reach (a private company server with no public URL)
+gets the same events by polling instead: install the `github-polling` pack
+(`registry.read`) into the project and turn `pollGithub` on for the
+project (its consent lists `events:write` and the cursor folder
+`store/github-polling/`, ADR 0335). It reads the
+repository through the `github` service connection every minute and records
+`github.pull_request`, `github.issue_comment` and
+`github.pull_request_review_comment` events shaped like the webhook's
+deliveries (ADR 0326), so workflows bound to those kinds run unchanged. Its
+events carry `origin: { type: "workflow" }` where a webhook's carry
+`{ type: "request" }`; no webhook URL or secret is needed.
+
+An App has one webhook URL, so it feeds one project, and it delivers events
+from every repository the App is installed on. Install a webhook App only on
+the project's repository, or filter on `repository.full_name` in each
+trigger's `where` as the `pull-request-reviews` pack does; a workflow
+that acts on another repository's event works against the wrong code. Give
+each project that needs GitHub events its own App.
+
+## Bind it in project.json
+
+Give an Environment's agents and workflows GitHub through an alias:
+
+```json
+"connections": {
+  "github": { "provider": "github", "principal": "service", "service": "github",
+              "capabilities": ["get", "pull_request_files", "create_review", "issue_comment"] }
+}
+```
+
+Roles grant the alias. Leave `capabilities` out to keep every action.
+
+## Company repositories
+
+`POST /_work/operator/projects` with `"repository": "owner/name"` attaches a
+repository through the `github` service connection (see
+[Work server](stock-server.md#github-backed-projects)). The server fetches
+what its default branch accepts every minute; Work's own changes arrive as
+`work/` branches and pull requests (ADR 0170).
+
+## Members' own accounts
+
+People who want actions attributed to themselves connect their own GitHub
+account as a member connection: the desktop signs them in with the App's
+device flow. A custom server enables it on the web by passing the App's
+OAuth client as `hooks.github.oauth` of `@catamorphic/work-server`.
+
+## Connecting a project to Slack
+
+Source: https://github.com/opencx-labs/catamorphic/blob/main/skills/setup-work-server/references/connect-slack.md
+
+# Connect Slack
+
+Use this when a project should answer people in Slack: a mention of the app
+starts (or continues) a project chat for that thread, the agent reads the
+thread through the gateway, and its answer is posted back to the thread
+(#117, ADRs 0179, 0262). Everything Slack-specific is project code from the
+`slack-threads` pack ([step 4](#4-commit-the-project-side)); this page is the
+server side: the Slack app, the gateway entry, the service connection, and
+the secret.
+
+You need a Work server Slack can reach over HTTPS (`WORK_PUBLIC_URL`), an
+organization administrator, and someone who manages the project
+(`automations:write`, `secrets:write`, `webhooks:read`).
+
+## 1. Create the Slack app from a manifest
+
+In Slack, **Create New App**, **From a manifest**, pick the workspace, and
+paste:
+
+```yaml
+display_information:
+  name: Work
+  description: The company brain, in your threads
+features:
+  bot_user:
+    display_name: Work
+    always_online: true
+oauth_config:
+  scopes:
+    bot:
+      - app_mentions:read
+      - channels:history
+      - channels:read
+      - chat:write
+      - groups:history
+      - im:history
+      - users:read
+settings:
+  event_subscriptions:
+    bot_events:
+      - app_mention
+  org_deploy_enabled: false
+  socket_mode_enabled: false
+  token_rotation_enabled: false
+```
+
+The Request URL comes later, once the project listens (step 5). Add
+`message.channels`, `message.groups`, and `message.im` to `bot_events` only
+for workflows that react to every message (`slack.message`); mentions need
+only `app_mention`.
+
+Then **Install to Workspace**. Keep two values, and paste neither into a chat,
+a repository, or a command line an agent can read:
+
+- **Bot User OAuth Token** (`xoxb-…`, OAuth & Permissions): the `slack`
+  service connection.
+- **Signing Secret** (Basic Information, App Credentials): the project secret
+  `SLACK_SIGNING_SECRET`.
+
+## 2. Declare the gateway entry
+
+Add Slack to the file `WORK_GATEWAY_CONFIG` names and restart the server. Each
+Web API method is a named action with a fixed method and path, so bindings
+grant methods, not "any POST":
+
+```json
+{
+  "connections": [
+    {
+      "type": "http", "kind": "slack", "displayName": "Slack",
+      "baseUrl": "https://slack.com/api",
+      "actions": [
+        { "name": "conversations.history", "method": "get", "path": "/conversations.history", "description": "Read a conversation's messages" },
+        { "name": "conversations.replies", "method": "get", "path": "/conversations.replies", "description": "Read a thread" },
+        { "name": "chat.postMessage", "method": "post", "path": "/chat.postMessage", "description": "Post a message or a thread reply" },
+        { "name": "chat.getPermalink", "method": "get", "path": "/chat.getPermalink", "description": "Link to one message" },
+        { "name": "users.info", "method": "get", "path": "/users.info", "description": "Look up a person" },
+        { "name": "search.messages", "method": "get", "path": "/search.messages", "description": "Search messages (user token only)" }
+      ]
+    }
+  ]
+}
+```
+
+To have an agent ask its person before posting anywhere, add a guard in a
+custom server that escalates `chat.postMessage` on the `slack` kind
+([Guards are host code](secrets-and-gateway.md#guards-are-host-code)). It also
+refuses posts from workflows, so leave it out when the reply automation
+should post on its own. A guard sees each named action.
+
+## 3. Connect the bot token
+
+An organization administrator creates the service connection and enters the
+token through the provider's form (see
+[service connections](secrets-and-gateway.md#service-connections-and-administrators)):
+
+1. `POST /api/service-connections` with `{ "name": "slack", "providerKind":
+   "slack" }` (add `"principalKind": "project_service"` and `"projectId"` for
+   one project only).
+2. `POST /api/service-connections/:id/authorize`, then complete the form with
+   the bot token as the API key, in the app or with `POST
+   /api/connection-authorizations/complete`.
+
+The token lives in the vault; workers, sandboxes, and workflows never see it.
+
+**Search** (`search.messages`) refuses bot tokens. Add a Slack **user** token
+scope `search:read`, reinstall, and connect that user's `xoxp-…` token as a
+second service connection named `slack-search` on the same `slack` kind; it
+finds what that Slack account can see, so use an account meant for it.
+Members may instead connect their own token when a binding says
+`"principal": "member"`, for their own chats only.
+
+**Slack's MCP server** is an alternative for people rather than automations:
+an `mcp` entry (`"url": "https://mcp.slack.com/mcp"`) with Slack's
+pre-registered client in `oauth.client`, bound with `"principal": "member"`.
+Register `<WORK_PUBLIC_URL>/api/connection-authorizations/callback` as its
+redirect URL.
+
+## 4. Commit the project side
+
+Ask an agent in the project to install the `slack-threads` pack
+(`registry.read` fetches it; its docs say what to merge and enable), then
+publish. It adds:
+
+- `.work/triggers/slack.ts`: the trigger library (signature check, URL
+  verification, event ids as delivery ids, `slack.mention`, `slack.message`).
+- `.work/agents/slack.json` and `slack.md`: the agent that answers in
+  threads, allowed to read Slack but not post, and how it reads and cites.
+- `.work/workflows/src/slack-threads.ts`: answer mentions, post replies.
+- `.work/skills/slack/SKILL.md`: how the project works with Slack, for the
+  agents that work in it later.
+- In `.work/project.json`, the binding for the Environment those automations
+  and chats use:
+
+```json
+{
+  "environments": {
+    "default": {
+      "workloads": ["agent", "workflow"],
+      "connections": {
+        "slack": {
+          "provider": "slack", "principal": "service", "service": "slack",
+          "capabilities": ["conversations.history", "conversations.replies", "chat.postMessage", "chat.getPermalink", "users.info"]
+        }
+      }
+    }
+  },
+  "defaultEnvironment": "default"
+}
+```
+
+Set the project secret `SLACK_SIGNING_SECRET` to the Signing Secret
+(`PUT /api/projects/:id/secrets/SLACK_SIGNING_SECRET`, or the project's
+secrets page). The trigger library declares it with `use: "webhook"`, which
+is what lets the project store it: the control plane verifies deliveries
+with it, and no workflow run or agent ever receives it. The bot token is not
+a project secret either; it stays behind the `slack` connection.
+
+## 5. Turn it on, then point Slack at it
+
+1. Enable both workflows for the project (someone with `automations:write`),
+   consenting to the `slack` connection.
+2. Copy the `slack` webhook URL from the workflow's **Automatic** view (or
+   `GET /api/projects/:id/webhooks`). It answers only once an enabled
+   workflow listens.
+3. In the Slack app, **Event Subscriptions**, turn events on and paste the
+   URL as the Request URL. Slack sends `url_verification`; the server checks
+   the signature and answers the challenge at once.
+4. Invite the app to each channel it should hear: `/invite @Work`.
+
+## 6. Verify
+
+- Mention the app in a channel thread. A project chat keyed
+  `slack:<channel>:<thread_ts>` appears for everyone in the project, and the
+  agent's answer arrives in the thread.
+- Mention it again in the same thread: the same chat continues.
+- The webhook's deliveries show one stored event per Slack `event_id`, even
+  when Slack retried (`x-slack-retry-num`).
+- The connection audit lists each `conversations.replies` and
+  `chat.postMessage` call, attributed to the project.
+
+If nothing arrives: a `401` means the signing secret does not match or the
+server clock is off by more than five minutes; a `404` means no enabled
+workflow listens on `slack`; `not_in_channel` in a run means the app was not
+invited; `missing_scope` means the manifest lacks a scope (reinstall after
+adding it).
+
+Everyone in a thread shares one chat and the agent answers every mention.
+Letting the agent stay quiet while people talk to each other is group chat
+work (#92). Slack users become project members only where the project links
+them in its workflow; otherwise they appear as Slack users.
+
+## Reviewing pull requests with Work
+
+Source: https://github.com/opencx-labs/catamorphic/blob/main/skills/setup-work-server/references/review-pull-requests.md
+
+# Review pull requests with Work
+
+Every pull request of a company repository that is not a draft gets a code
+and security review from an agent that checks out the change, verifies it by
+running it, reads production's shape from a read-only replica where one is
+connected, and reports a review with inline comments and a check run. The
+check shows the review in progress from the moment it is queued, and the
+findings the agent has verified are posted while it reviews: a turn's first
+30, on lines the diff shows, with the rest listed or counted in the review.
+It is ordinary project code (issue #118, ADRs 0181, 0259 and 0337):
+the `pull-request-reviews` pack holds every file. This guide is the
+server side: GitHub, the service connections, and the review machines.
+
+For a different review algorithm, cloud allocator or external Postgres ledger,
+compose the same primitives rather than requiring a native integration or
+forcing this recipe onto the application. See [workflow composition](workflow-composition.md).
+Nothing installs into the server: publication is the pack's `postReviews`
+workflow. It queues per pull request chat (ADR 0325), so overlapping turns,
+progress and findings publish one at a time, and a burst of alike events
+(an agent's findings) joins the one publication still waiting, so the queue
+never fills and the verdict always gets in (ADR 0337). It decides from what
+GitHub shows (the chat's metadata
+holds a record of each commit's verdict and what it posted, never trusted
+for what to post), and writes through the GitHub connection's typed actions
+with stamps, so a retry after a lost answer finds the write instead of
+posting again.
+
+What runs where:
+
+- The **control plane** receives GitHub's signed webhook (or, on a server
+  GitHub cannot reach, polls GitHub with the `github-polling` pack, below),
+  runs the workflows, and holds every credential: the App's key, the replica's
+  password, Slack's token. It also **posts**, with the `postReviews`
+  workflow (in the workflow-only `github-poster` Environment): while a
+  review chat's turn is queued, preparing or running, it shows the "Work
+  review" check in progress on the head; each `finding` result the reviewer
+  submits (with `submit_result`; Work records only a value its schema
+  accepts) it validates again and posts at once as an inline comment; when
+  the turn ends it reads the turn's typed `review` result, validates it,
+  checks the pull request's head, then posts a commit-bound review with the
+  findings not posted yet, completes the check run with the verdict, and
+  posts an optional reply, through the `github` connection. It leaves description edits, dismissal of earlier
+  change requests and thread resolution to people.
+- A **review machine** (a worker labelled `pool=review`, opened to the
+  project) runs each pull request's chat in the `review` Environment: its own
+  sandbox from the project's image, checked out at the pull request's head.
+  It holds no credential; Git and the agent's tools go through the gateway
+  with the session's grant. The pack's reviewer, the built-in agent, runs on
+  the control plane, so its model key and Work's tools never reach the
+  machine; its tools run in the sandbox's command container (ADR 0332) with
+  the pull request's install scripts, tests and Docker services, which reach
+  Git reads through the gateway and nothing else of the chat's. That
+  container is the whole sandbox and reserves nothing beside it. A reviewer
+  whose harness runs in the sandbox (a project's Claude Code agent) gets a
+  second container of its own, holding its grants, model and Work tool
+  endpoints, sharing only the checkout; the OpenCode variant runs beside the
+  pull request's code, unprotected. The chat's
+  `github` binding only reads (no `git:write`) and the reviewer's sandboxing
+  is `contained`: nothing on a review machine can write to GitHub, and the
+  reviewer's report is only something the poster validates.
+
+The review is advice, not a merge gate. The code under review cannot reach
+the reviewer, but what the pull request wrote still reaches it as content
+and can sway the verdict and the "Work review" check.
+Protect
+the base branch with a person's approval (branch protection or rulesets),
+and if you also require the "Work review" check, pick the App as its
+expected source so a run another workflow names alike does not count.
+
+## 1. Connect GitHub
+
+Follow [Connect GitHub](connect-github.md): register the App from a manifest
+with the project's id (so its webhook points at the project's `github` URL and
+its webhook secret becomes the project's `GITHUB_WEBHOOK_SECRET`), install it
+on the repository, and attach the repository as the project
+(`POST /_work/operator/projects` with `"repository": "acme/web"`). The App
+needs, and the manifest requests:
+
+- **Pull requests: write**: reviews and inline comments, and replies to
+  review comments.
+- **Checks: write**: the "Work review" check run, in progress and then
+  completed.
+- **Contents: read**: fetching the change. Reviews need no more; the
+  manifest asks for write, which the project's own sync uses.
+
+The manifest also asks for Issues: write. A pull request conversation can use
+pull-request permissions; automations that edit or delete the App's issue
+comments need Issues: write. The poster finds its own conversation comments by
+their stamp on a retry and never edits or deletes them.
+
+It subscribes to pull request, pull request review comment, and issue
+comment events.
+
+The App's one webhook feeds this one project, with events from every
+repository the App is installed on. Install it only on this repository;
+the workflows also ignore other repositories' events (step 4).
+
+With an existing App, connect it as the `github` service connection, point
+its webhook at the URL from `GET /api/projects/:id/webhooks` once the
+workflows are on (step 5), and store its webhook secret as the project secret
+`GITHUB_WEBHOOK_SECRET`.
+
+## 2. Connect the replica and Slack
+
+Declare them in the gateway file (`WORK_GATEWAY_CONFIG`, see [Secrets and the
+gateway](secrets-and-gateway.md)):
+
+```json
+{
+  "connections": [
+    { "type": "postgres", "kind": "prod-replica", "displayName": "Production (replica)" },
+    { "type": "http", "kind": "slack", "displayName": "Slack", "baseUrl": "https://slack.com/api",
+      "actions": [
+        { "name": "conversations.replies", "method": "get", "path": "/conversations.replies" },
+        { "name": "search.messages", "method": "get", "path": "/search.messages" }
+      ] }
+  ]
+}
+```
+
+To review each query before it runs (refusing queries that select email,
+phone, address, or payment columns), add guards in a custom server
+([Guards are host code](secrets-and-gateway.md#guards-are-host-code)).
+
+Then create and authorize the service connections the review Environment
+names (operator routes, or the app as an organization administrator):
+
+- `prod-replica`: a read-only role on a replica, ideally over views without
+  personal data (`CREATE ROLE work_reader LOGIN PASSWORD '…'`, then
+  `GRANT USAGE` and `GRANT SELECT` on the schema it may read). The gateway
+  refuses roles that can write when the connection string is entered.
+- `slack-search`: a Slack user token with `search:read` and the history
+  scopes, from an account meant for it ([Connect Slack](connect-slack.md)).
+
+Both are optional: the reviewer works without them and says what it could
+not check.
+
+## 3. Review machines
+
+Review machines build the project's image, run Docker inside each sandbox,
+and give setup its own network while the agent reaches only the gateway, so
+they run the container backend under gVisor (`runsc` with `--net-raw` and
+`--host-uds=open`): it offers `containers`, `network.policy`,
+`network.setup`, `commands.separate`, which runs the reviewer's commands
+apart from it (the machine serves each sandbox's command socket over the
+same host sockets), and `caches`. Microsandbox fixes a sandbox's network
+when it is created and runs no command container, so it cannot host the
+`review` Environment ([Setup and
+volumes](cluster-deployment.md#setup-and-volumes)); nor can a machine
+running privileged runc containers. The container backend mounts the
+`review` Environment's pnpm cache read only into the command container
+(`caches`, ADR 0334), filled from `main` by the pack's `fillReviewCache`:
+each machine keeps its own copy. Keep warm machines in the plan when
+you want the cache ready before a review arrives.
+
+For dedicated machines, use `onePerChatKey` from `machines-policies` with
+one checkout per open pull request, label the workers `pool=review`, and
+scope them to the project's review chat keys. A shared pool can use
+`onDemand` with a maximum and the project's principal. Choose an idle policy
+that stops the machines to preserve their disk, or destroys them after
+draining. Use `machines-ec2` or `machines-hetzner` for the platform verbs
+and `machines-install` with `sandbox: "container"` for the worker image.
+See [the machine plan](cluster-deployment.md#a-machine-plan).
+
+A waiting review inherits the server wait on a server with `hooks.machines`;
+`waitMinutes` sets the project's own bound. Watch worker state and errors in
+the machine listing. Plan enough disk for the installed checkout, Docker
+data, and the pack's 16 GiB cache fill. A worker under its floor offers no
+new workspace and its project can observe `machine.disk-low`.
+
+For a fixed pool, enroll with
+`{ "name": "review-1", "labels": { "pool": "review" }, "for": [{ "project": "<project id>" }] }`
+and run the worker with `WORK_SANDBOX=container` on a Docker daemon with
+`runsc` ([Add a worker](cluster-deployment.md#add-a-worker)).
+
+Keep `WORK_CONTROL_PLANE_WORKLOADS=workflow` on the control plane so no agent
+runs beside the secrets. The review Environment's agent reaches only the
+gateway; its setup reaches only the registries it lists, while it runs, and
+the machine narrows it again by itself if the control plane goes away.
+
+## 4. Commit the automation
+
+Ask an agent in the project to install the `pull-request-reviews` pack:
+`registry.read` fetches it, and its docs say what to merge and replace. It
+adds:
+
+- `.work/project.json`: the `review` Environment (pool, image, containers,
+  gateway-only egress, `commands` apart from the reviewer with only the
+  `git` binding (Git reads of the repository), a `setup` whose network reaches the package
+  registries, `waitMinutes`, `idleReleaseMinutes`, `approvals.waitMinutes`,
+  and the read-only `github`, `git`, `prod`, and `slack` bindings) and the `github-poster` Environment
+  (workflows only; the `github` binding with the poster's typed write
+  actions) merged beside the existing `default`. Fix branches are left out:
+  `git:write` in `review` would let the pull request's code push with the
+  chat's grant, and App pushes run the base repository's `on: push`
+  workflows with its secrets. A team that wants fixes pushed gives that to a
+  separate chat that never runs the pull request's code.
+- `.work/images/review.Dockerfile`: Git, Node, Bun, and Docker on
+  `docker:dind`; add the repository's toolchains.
+- `.work/triggers/github.ts`: the GitHub trigger library.
+- `.work/agents/reviewer.json` and `reviewer.md`: the reviewer and its
+  review doctrine. The `pull-request-reviews-opencode` pack runs OpenCode
+  over ACP on a model connection instead (beside the pull request's code:
+  OpenCode loads plugins from the checkout, so Work does not run it apart
+  and its reviews are not protected from the code they review; its
+  `effort`, if set, chosen
+  among the model's variants; a chat whose sandbox was replaced continues
+  from a hand-off that keeps its submitted reviews and the pushes and
+  comments they do not answer yet, ADR 0328), such as OpenRouter, with
+  the providers that may serve the prompts pinned by a rewrite in the
+  company's own server image
+  ([Harnesses on the server](harnesses.md#pin-what-requests-carry-your-own-server-image)).
+- `.work/workflows/src/reviews.ts`: `reviewPullRequests`,
+  `answerReviewComments`, `closePullRequestChats`, `fillReviewCache`, and
+  `postReviews`.
+- `.work/workflows/src/stalled-reviews.ts`: the optional
+  `restartStalledReviews`. The reviewer's `stall` (20 minutes) makes Work
+  emit `session.turn-stalled` when a review turn stops making progress (a
+  hung tool call, a stuck harness, ADR 0333); this workflow keeps Work's
+  record of the attempt (its runner's and harness's own output, masked) in
+  the project store, restarts the turn, and after two restarts stops it, so the
+  commit's check says the review did not finish.
+
+Replace `acme/web` in each trigger's `where` and in `REVIEWED_REPOSITORY`
+with the project's repository. Events from the App's other repositories must start nothing. Map GitHub logins
+to members in `GITHUB_MEMBERS` (they approve the chat's escalations) or
+commit a `reviewers` role. Check it with the project MCP `program_check`
+tool (or `bun run --cwd .work check`, with the project's pinned public
+`@catamorphic/*` packages installed), then propose the change; it lands through
+a pull request like any other.
+
+A large monorepo need not be reviewed whole. Each review workspace fetches
+the pull request's commit from the Work server with Git, every file by
+default; add `checkout.command` to the `review` Environment to take less,
+such as the cones the reviewer reads
+([Setup and volumes](cluster-deployment.md#setup-and-volumes)).
+
+What a push costs is the project's to decide. As the pack ships, every push
+replaces the review sandbox and runs `setup.command` again: its setup has a
+network of its own, and none of its workflows listens for the setup event.
+To make a push that changes no lockfile cost a fetch instead, add a project
+workflow bound to `session.workspace-setup` (ADR 0355). Work then keeps the
+sandbox the chat already set up, moves its checkout to the new head in
+place, and waits for the workflow, which compares the two commits
+(`changedPaths`) and asks for the setup's network (`exec` with
+`in: "setup"`) only when a lockfile changed; asking gets a new sandbox and
+the command, as before. Two things change once such a workflow listens. A
+push no longer reruns `setup.command` by itself in a sandbox that already
+set up. And a kept sandbox reviews a later revision where an earlier
+revision already ran code, which is the workflow's choice. An Environment
+names no workflow for this: `setup.workflow` was removed, and a manifest
+that still has it is invalid. The pack's skill has the workflow ("Optional:
+a trusted procedure, and pushes during a review"), and
+[Setup and volumes](cluster-deployment.md#setup-and-volumes) the contract.
+
+## 5. Turn it on
+
+Someone with `automations:write`, in a role whose `environments` list
+`default` and `github-poster` and whose `connections` include
+`{ "environment": "github-poster", "alias": "github" }`, enables the
+workflows for the project:
+`reviewPullRequests`, `answerReviewComments`, `closePullRequestChats` and
+`fillReviewCache` in the `default` Environment, and `postReviews` in
+`github-poster`, with its `github` connection consented. `fillReviewCache`
+declares `caches:write`, so whoever turns it on needs that permission too.
+Turn `restartStalledReviews` on for the
+project in `default` too to restart hung reviews. It declares
+`sessions:write` and writes `store/reviews/stalls/` (ADR 0335): the consent
+lists both, and the person needs that permission and a role whose
+`documents` include `{ "path": "store/reviews/stalls/**", "access": "write" }`
+or a wider write, such as the admin role's
+`{ "path": "store/**", "access": "write" }` ([First brain](first-brain.md)).
+A plain `"store/**"` entry only reads, and the consent is refused. Its runs reach
+no other store path. The `github` webhook listens once they are on;
+`GET /api/projects/:id/webhooks` shows its URL, which the App registered from
+a manifest already uses.
+
+**A private server.** When GitHub cannot reach the server, install the
+`github-polling` pack beside this one and turn `pollGithub` on for the
+project in its `github-poller` Environment. Its consent lists `events:write`
+and its cursor folder, `store/github-polling/` (write): the person needs the
+permission and a role whose `documents` include
+`{ "path": "store/github-polling/**", "access": "write" }` or a wider write. It polls
+the repository every minute and records the same pull request and comment
+events the webhook would deliver (ADR 0326), so the review workflows above
+run unchanged; skip the webhook URL and `GITHUB_WEBHOOK_SECRET`. Events
+arrive up to a minute late, and the first poll records nothing: it remembers
+the open pull requests as they are.
+
+## 6. Verify
+
+1. Open a small pull request. A project chat `pr-acme/web-<number>` appears:
+   Environment `review`, a review machine (created for it when none was
+   free), workspace at the pull request's head commit, and its setup's log
+   in `.work-session/setup.log`. Within a minute the "Work review" check is in
+   progress (*Waiting to start*, *Preparing the workspace*, *Reviewing*), and
+   each finding appears as an inline comment as it is verified. When its turn
+   ends, a `postReviews` run posts the commit-bound review and completes the
+   check run with its verdict. The description and earlier change requests
+   remain under human control.
+2. Push to the branch: the same chat moves to the new head, and the earlier
+   head's check, if still in progress, is cancelled. Nothing posts for a head
+   the chat has not reached yet, and nothing more for one it left. Each commit's check only holds or tightens, so an overlapping
+   passing report cannot replace a failure on that commit.
+3. Comment `@work is this migration safe on production?`: the answer arrives
+   as a reply, with no new review when nothing else changed.
+4. Merge or close it: the chat closes, its sandbox and containers are gone,
+   and its session branch and grants are deleted. The transcript stays.
+5. The connection audit lists each fetch, query, and GitHub read with its
+   session, and each GitHub write with the `postReviews` run; no file on the
+   review machine holds a token or password.
+
+If nothing happens: the webhook's deliveries show a `401` when the secret
+differs; a draft pull request starts no run until it is ready for review; a
+chat that never starts a turn usually has no review machine available to the
+project (check the chat's placement, `GET /_work/operator/machines`, and the
+latest plan result in `GET /_work/operator/workers`). A
+review that never reaches GitHub shows in `postReviews`' runs: a turn that
+submitted no `review` result marks the commit `action_required`
+with the reason (when no review marked it yet), and so does a review whose
+named commit, or the commit its turn began on, is not the head. Nothing posts
+while GitHub's head is past the chat's commit. A check that stays at *Waiting
+to start* has no review machine yet; one at *Preparing the workspace* is in
+setup. A finding's run says why it did not post (a later request made it
+stale, it is outside the diff, it was already posted, it is past the turn's
+first 30); the turn's review posts what is left of its first 30.
+
+Model access through the gateway lasts only for the exact review turn attempt
+and its live lease (ADR 0293). Background code cannot start model requests with
+that turn's old grant after interruption, completion or lease loss, or during a
+later turn. Git and HTTP grants keep their normal background lifetime. Calls
+already admitted may finish streaming; clean up cloud resources independently
+and enforce spending policy in connection guards.
+While one `postReviews` run publishes, later runs for the same pull request
+(a turn's status, a finding, a settled turn) show as `queued` and start in
+turn, alike events joining the one waiting; the chat's `review.verdicts` and `review.posted`
+metadata say what each commit carries and what was posted, and the pull
+request's checks which run shows the review in progress. A stamp finds a write GitHub accepted when its answer
+was lost, and a finding's marker finds it wherever it was posted; a write
+GitHub's lists do not show yet can still be posted twice by one retry or
+the publication right behind it. This is application policy built from ordinary workflow primitives, not
+a universal exactly-once external write guarantee. A deployment that ran the
+earlier server publisher removes its hook registration and its
+`work_review_publication` schema once its last runs have finished.
+
+## Ready-made packs an agent installs into a project
+
+Source: https://github.com/opencx-labs/catamorphic/blob/main/packages/registry/README.md
+
+# @catamorphic/registry
+
+Installable source its owner then adapts: React components for host interfaces and
+generated apps, project recipes (ADR 0262), and Work server host recipes for
+machines (ADRs 0349, 0350). Items use the standard
+[shadcn registry format](https://ui.shadcn.com/docs/registry/registry-item-json).
+A pack is an ordinary multi-file item with source, dependencies and usage notes.
+Once installed, the code belongs to the project and can be adapted.
+
+| Pack | What it installs |
+| --- | --- |
+| `code-review` | Review shell, navigation, findings and diffs for apps |
+| `pull-request-reviews` | A review chat per pull request on a review pool, and the workflow that shows each review in progress, posts its findings as they are verified, then its review, check run and replies to GitHub (`.work/` files and a project skill) |
+| `pull-request-reviews-opencode` | The same reviewer as OpenCode on an open-weight model, replacing two of `pull-request-reviews`'s files |
+| `github-polling` | GitHub events for a server without inbound webhooks: a schedule workflow that records pull request and comment events of the GitHub trigger kinds (`.work/` files and a project skill) |
+| `slack-threads` | A project chat per Slack thread that answers mentions, with reading and citing guidance (`.work/` files and a project skill) |
+| `machines-ec2`, `machines-hetzner` | The machines hook's create, stop, start and destroy on Amazon EC2 or Hetzner Cloud (copied into the Work server host, not a project) |
+| `machines-workflows` | The same machine operations run through consented project workflows (Work server host) |
+| `machines-policies` | Machine plans for people, projects, waiting work and chat keys (Work server host) |
+| `machines-install` | Worker installation scripts and cloud-init for a stock or baked Linux image (Work server host) |
+| The rest | Components the host interfaces are built from: chat, runs, file explorer, editors |
+
+A recipe pack's files target `.work/` paths. Its `docs` say what to merge (an
+Environment into `.work/project.json`, say) and what to replace, and it installs a
+project skill that explains the files to the agents working in that project
+afterwards. Packs are not default skills: an agent fetches one when someone asks
+for what it does.
+
+## Discover and install
+
+Agents reuse what the project already has first and follow registry locations or
+instructions supplied by the project or user. Otherwise they invoke the
+`registry.read` capability, which the desktop and the Work server both offer (any
+host registers it with `defineRegistryCapability` from `@catamorphic/core` and its
+own catalog): input `{}` lists the packs, and `{ name: "pull-request-reviews" }`
+returns one installable manifest with its source and docs. It only reads: the agent
+places the files, installs dependencies and applies the documented config.
+
+For shadcn projects, install the built manifest:
+
+```bash
+bunx shadcn@latest add /absolute/path/to/packages/registry/dist/r/code-review.json
+# Or from a local installation of this package:
+bunx shadcn@latest add ./node_modules/@catamorphic/registry/dist/r/code-review.json
+```
+
+The package publishes to npm with the same release version as the framework.
+Use the registry version matching the host; its built manifests pin all
+`@catamorphic/*` dependencies to that exact release. An installed project keeps
+those pins and its lockfile until it deliberately upgrades. Hosts can serve
+`dist/r/` through their own static-asset pipeline. No registry server is part of
+the framework. `dist/r/index.json` lists
+items, and `dist/catalog.json` contains those same items with source for host tools.
+
+In projects without shadcn configuration, agents can fetch a manifest through the
+host tool or a supplied URL and copy its `files[].content` into the corresponding
+paths. Honor explicit `target` paths, preserve relative imports, install declared
+npm and registry dependencies, and read `docs`. Inspect existing files before
+writing; merge intentional changes instead of overwriting customizations.
+
+For temporary apps, put the selected source, dependency manifests and required
+configuration in the artifact's explicit files. Do not install them into the user's
+project. Installation, building, saving into the project and publishing remain
+separate actions.
+
+## Code review pack
+
+`code-review` includes editable `ReviewShell`, `ReviewNavigation`, `ReviewFinding`,
+and `DiffView`, plus host-token styles and an offline highlighter. It has no
+Catamorphic provider or Tailwind requirement. Import from the installed
+`components/catamorphic/code-review.js` barrel, adjusting the relative path.
+
+`ReviewShell` accepts controlled `value`/`onChange` and React content slots:
+`overview`, `guide`, `changes`, and `discussion`. `ReviewView` values are `overview`,
+`guide`, `diff`, and `discussion`. `DiffView` accepts `path` with `patch` or
+`before`/`after`, controlled `layout`/`wrap`, and their change callbacks. Findings
+use immutable file/revision/side/line locations and an `onOpenSource` callback.
+External review actions remain the host's responsibility.
+
+The default diff theme maps syntax, change markers, gutters and backgrounds to the
+host's existing CSS tokens. Its shadow DOM inherits the host's `color-scheme`, so
+custom palettes and live theme switches need no observer or app-side setup. Type
+and spacing use `--cat-font-size` and `--cat-row-h`. An explicit `options.theme`
+(with `options.themeType` when needed) still selects an alternate code palette.
+Outside a Catamorphic guest, supply the same theme tokens and `color-scheme` on the
+containing element. Installed copies only gain these defaults when their source
+is deliberately updated.
+
+The pack targets React 19. Its `docs` field explains an optional exact `shiki`
+bundler alias for small standalone review apps. Keep a host's existing full Shiki
+bundle when other components need additional languages or themes. The desktop does
+this for Monaco. Preserve existing app configuration when adding an alias.
+JavaScript, TypeScript, JSX, TSX, JSON, CSS, HTML, Python, SQL, YAML and Bash are
+bundled; other languages retain diff and search behavior as plain text. The desktop
+installs the same files under its `components/catamorphic` directory.
+
+## Chat timeline
+
+`chat-timeline` (with `chat-queue` and `edge-fade`) is the conversation every
+Catamorphic chat renders: the desktop and the PWA install it as copies (ADR
+0218). It is five
+files that install together: `chat-timeline.tsx`, `chat-steps.tsx` (the step
+model and rows), `activity-text.tsx`, `turn-rows.ts` (how a turn folds into
+rows, and the `WorkDisplay` choice) and `session-input.tsx`. Feed it from
+`useAgentChat`: `timeline`, `pending`, `queue`, `requests`
+(`chat.state?.requests`), `activity` and the actions you support; each control
+shows only when its callback is given.
+
+Host-specific pieces enter through props: `renderAttachment(attachment, place)`
+for sent attachments (default: a pill with an icon and the name), `Hint`
+(`{ label, shortcut?, children }`, default: the native title), `renderLink` and
+`onLinkClick`, `sourceHref`, `resolveToolIcon`, `onFileClick`, `onReauth`,
+`backgroundCommands`, `workDisplay`, `presentUserMessage(text)` (an element of
+the host's own leading the person's message, and the words after it; the
+desktop leads a sent skill with a chip) and `registerMessageNavigation`, which
+hands the host previous/next actions for its own shortcut bindings. Navigation
+has no on-screen buttons. Rows are memoized: keep render-affecting slots stable;
+action callbacks may change every render.
+
+Import `@catamorphic/ui/styles.css` from the host's Tailwind entry: it holds
+`.cat-markdown` and the timeline's `cat-*` motion classes. Hosts provide the
+global `:focus-visible` ring; the timeline draws no focus ring of its own,
+only the outline that marks a deep-linked message.
+
+Copies in this repository differ from these sources only in import specifiers,
+except the few listed in `KNOWN_DRIFT` with a reason and the copy reviewed.
+After changing an item, run `bun scripts/registry-copies.ts --sync desktop` and
+`--sync pwa`; `bun scripts/registry-copies.ts` (part of `bun run test:scripts`)
+fails on any other difference. `bun run --cwd packages/registry test` runs the
+items' unit tests, including a DOM contract test for the selectors the desktop
+and PWA end-to-end suites read.
+
+## Edge fade
+
+`edge-fade` gives any scroller overflow hints: content fades out over the last
+24px of an edge it continues past, instead of being cut there, and only while
+there is more that way. Give the scroller `cat-edge-fade` (from
+`@catamorphic/ui/styles.css`) and call `fadeEdges(scroller)` once it is
+mounted; it returns its cleanup. The scroller lays its content out as blocks,
+and its size changes only outside resize observer callbacks. The timeline
+fades its conversation with it; the desktop also fades its sidebars and
+palette.
+
+## Other items
+
+The catalog also includes provider/project setup, file and git views, runs,
+plugins, Monaco, agent chat and timeline, sessions, todos, questions, permissions,
+and resource previews. Host-facing items delegate persistent data and mutations
+to `@catamorphic/react`; guest app packs may own local interaction state. Items
+declare their actual dependencies and theme requirements individually.
+
+## Add a pack
+
+1. Create `src/<name>/registry-item.json` and its referenced source files.
+2. Use `registry:block` for a multi-file pack, or `registry:component` for a primitive.
+3. Include a discoverable name/description, npm and registry dependencies, and
+   `docs` explaining composition, theme requirements, configuration and adaptation.
+4. Keep files together with local imports. Declare explicit targets for files that
+   must be installed elsewhere. Do not bake in tenant, credential or server data.
+   Declare `@catamorphic/*` npm dependencies without versions; the build pins them
+   from this package's `version`. In installed files and `docs`, use
+   `{{CATAMORPHIC_VERSION}}` for a framework version in a command or manifest.
+   Both the shadcn payload and host catalog substitute the exact release at
+   build time. Third-party dependency ranges remain explicit and independent.
+5. Run `bun run --cwd packages/registry build`, install the generated manifest in
+   a clean consumer, and verify rendering and interactions in the host.
+
+The existing builder emits installable items and the host catalog together. Adding
+a pack requires no new tool or runtime API. Host skill hooks can direct agents to
+other packs or registries without changing framework mechanics.
+
+`ResourcePreviewContent` renders host-supplied `ResourcePreview` data from
+`@catamorphic/react`: image, text, Markdown, audio, video, resource summaries,
+or an explicit unavailable state,
+with name, type, size and location. Load bounded content only when a preview opens;
+the component owns no filesystem or network access. Hosts can compose it into
+hover/focus cards through `ChatTimeline.renderLink` (sanitized href, children and
+onOpen callback), while retaining the normal inline anchor fallback. Use plain
+text for active documents such as HTML, and thumbnails for document formats.
+Set text content `format: "markdown"` for Markdown files/attachments. The renderer
+uses GFM and the host's `cat-markdown` reading styles; it never executes raw HTML,
+follows embedded links or fetches embedded images. Keep truncation indicators
+visible and preserve the shared header and location treatment across resources.
 
 ## Extending the Work server with your own code
 
@@ -4559,13 +6256,19 @@ project's declared run secret names. Only a parse, missing-workflow or
 trigger-registration failure skips a revision; other errors are retried with
 backoff. Revisions are recorded only by deploys and the code-host sync, and
 only when the commit is what `main` points to then.
-A project's deploy workflow (`.work/project.json` `deploy.workflow`) runs
-once at each revision, through its own project automation, before anything
-moves; a failure moves nothing (ADR 0331). `GET <api>/projects/:projectId/published-revisions`
-lists revisions with their status, deploy run and per-enablement report, and
+A project's deploy workflows bind the `project.deploy` trigger in their source
+(ADRs 0331, 0355; register `PROJECT_TRIGGER_KINDS` from
+`@catamorphic/server-sdk` so the binding validates). Work records that event
+once at each revision, runs every project automation whose workflow binds it
+at that revision, and moves nothing until all of them succeeded; a failure
+moves nothing. `.work/project.json` no longer names a workflow: a revision
+whose manifest has `deploy` does not go live and says to bind the trigger.
+`GET <api>/projects/:projectId/published-revisions`
+lists revisions with their status, deploy event and runs (`deployEventId`,
+`deployRuns`) and per-enablement report, and
 `POST <api>/projects/:projectId/published-revisions/retry`
 (`automations:write`) tries the latest failed one again; Work also retries it
-once when the deploy workflow's project automation is consented to again.
+once when a project automation that listened for its deploy is consented to again.
 Replicas coordinate through a per-project replica claim and compare-and-set
 status changes, so none moves an enablement twice or out of order. Workflows reach chats with one operation,
 `catamorphic.sessions.deliver`, naming the chat by `sessionId` or by a `key`
@@ -5141,10 +6844,10 @@ const projectDatabases: ProjectLifecycleHooks = {
 };
 ```
 
-The project migrates that database from its deploy workflow
-(`"deploy": { "workflow": "migrateDatabase" }` in `.work/project.json`), which
-Work runs once at each published revision before following enablements move
-there (ADRs 0330, 0331).
+The project migrates that database from a deploy workflow: one that binds
+`trigger("project.deploy")` in its source and is turned on as a project
+automation. Work runs it once at each published revision before following
+enablements move there (ADRs 0330, 0331, 0355).
 
 Workflow code stays vendor-blind — it imports the plugin's client and reads
 `process.env.DATABASE_URL`. Providers must not return `CATAMORPHIC_`-prefixed
@@ -5510,6 +7213,16 @@ no deletes) before forwarding with the upstream credential; guards see kind
 = the provider, action `fetch` or `push`, and the refs. Hosts with their own
 401 challenge must leave `/gateway/` answering `WWW-Authenticate: Basic` so
 Git's credential helpers run.
+
+A workspace's base through the gateway (ADR 0353): with `gatewayUrl` set, a
+new sandbox fetches the commit its chat stands on from
+`/gateway/checkout/:id/*` (public route, Git smart HTTP, fetch only; a bearer
+token core issues for one session and one commit and revokes when the checkout
+command ends). The commit is served from the session's copy, so a project
+without a repository is served from Work's own `main`. An Environment's
+`checkout.command` replaces the default fetch. Without `gatewayUrl`, or when a
+sandbox cannot reach it, core uploads the base to the sandbox in parts; an
+Environment that names a checkout command needs the gateway.
 
 Models through the gateway (ADR 0180): a provider whose connection is a model
 key sets `model: { api, baseUrl, headers({ material }) }`
