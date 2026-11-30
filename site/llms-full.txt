@@ -115,6 +115,7 @@ We built Work because we believe one well-built piece of software can replace mo
 - Agents write durable workflows (TypeScript, run in sandboxes, resumable) and apps (small React screens built from Work's component kit). The code is the source of truth, and Work draws a workflow as a graph people can read. An app can read your own chats in a project after you allow it once; it never sees anyone else's.
 - A workflow is made of retry boundaries, pauses with timeouts, child workflows and paged batches with per-item progress. A project's workflows can be served as tools, and its apps as MCP Apps, to the MCP client a person already uses.
 - A workflow declares the project permissions and the store documents it uses, and whoever turns it on approves both. Its runs reach only those documents.
+- On a Work server each workflow run has a sandbox of its own, and a deployment's dependencies are installed once per machine: the first run prepares a copy, and every later run starts from it without installing and without the package registry. No run can change what a later run executes: container sandboxes mount the copy read only, and local processes give each run its own clone. Microsandbox machines install in each run's sandbox.
 - Automations run for you or for the whole project. A workflow starts from a schedule, a chat event, or a webhook sent to your server, and can message your chat or a shared project chat that anyone in the project can continue (one per pull request review, one per inbound request).
 - GitHub's webhooks are included. Where no webhook can reach the server, a polling workflow (a ready-made pack) records the same events, so webhook automations run unchanged; on the desktop, a chat's own watchers poll GitHub.
 - On a Work server, people joining, leaving, or changing groups in the company directory start workflows too, so a new engineer's keys are issued as they join and revoked as they leave.
@@ -179,10 +180,11 @@ We built Work because we believe one well-built piece of software can replace mo
 - Enrolled workers add capacity. A worker dials out to the server and runs agent sandboxes; workflow runs and every credential stay on the control plane. Each worker holds a machine credential and a key of its own, both rotating, and what the server queues for it is sealed to that key.
 - A worker can serve specific users, projects, or chat keys, or anyone whose role and Environment allow it.
 - The host's machines hook plans capacity and calls its own infrastructure. Work records intent, retries the same operation, drains safely, and retires lost work so chats can continue from their last save. Without a hook, workers are enrolled by hand.
-- Workers can stop and resume with their disk and sign-ins. A stopped machine keeps its images: only the time a machine ran counts toward removing the ones it no longer uses.
+- Workers can stop and resume with their disk and sign-ins. A machine stops once nothing on it is in use, keeping each chat's workspace (its sandbox, installed packages and build output, saved first); the chat's next message waits for that machine and continues in the same sandbox without setting up again. In the machine policies, a person's own machine stops when quiet and is never destroyed for being stopped, while machines for pull request reviews can stop and be destroyed after a few days. A stopped machine keeps its images: only the time a machine ran counts toward removing the ones it no longer uses.
 - Work that needs a machine waits for one for as long as its Environment allows, and its chat shows when a machine is starting or resuming. The host's plan hears of newly waiting work within seconds.
 - A machine unseen for five minutes by default is lost: one the plan still names is made again, and its chats continue on another machine from their last save, without the work done since.
-- Work manages disk floors and reservations, removes the images and leftovers it no longer uses, names a full disk in the failures it causes, and sends machine events to the projects the machine serves.
+- A chat reserves what its Environment asks for and its sandbox may use more: up to a named limit, or the whole machine on a machine that serves one person or one project.
+- Work manages disk floors and reservations, removes the images and leftovers it no longer uses, names a full disk in the failures it causes, and sends machine events to the project a machine is planned for and the projects it serves, so a project's workflows hear about its people's own machines.
 - A host can keep machines ready before a chat needs them: its code hears each machine connect and asks Work to prepare it for an Environment, which builds or pulls the image there and fills its caches. A plan marks a machine as a spare for a project, and Work hands it to the first chat key placed on it, so two chats never share one.
 - A host can give Work a cache store. What a trusted fill wrote on one machine is saved there, and a new machine restores it instead of filling from nothing, only when the bytes are the ones Work recorded. Cache archives pass through the control plane, streamed.
 - Copyable registry recipes cover EC2, Hetzner Cloud, running the machine operations through project workflows, machine policy with warm spares, a cache store in a shared directory, and worker installation. They are copied into the server's own code.
@@ -219,7 +221,7 @@ We built Work because we believe one well-built piece of software can replace mo
 - Project agents can be Claude Code, Codex or an Agent Client Protocol agent such as OpenCode or Hermes on the server too. The agent runs in the chat's sandbox, on a worker or the server, and reaches its model through the gateway, which holds the organization's model key.
 - The gateway can allow only the models the environment names, can pin which providers an aggregator such as OpenRouter routes to (with a few lines of the company's own code), and records usage per chat: tokens and the cost the provider reported, on OpenTelemetry spans and as totals for a chat and its subagents that projects build their own limits on.
 - New sandbox model requests require the issuing turn attempt and its live lease; between-turn calls and old bearers on a later turn are denied. Git and HTTP background access keep their ordinary grant lifetime.
-- Developers can instead use their own Claude subscription for Claude Code and their own ChatGPT subscription for Codex in their own remote chats. They sign in from the app on a machine of their own, in their own browser, with the harness's own login, and the sign-in stays on that machine: Work never copies or forwards it, model traffic goes straight to the provider, and a machine holds one person's sign-ins only. The machine has to persist, and whether that use is allowed under the provider's terms is the operator's to decide.
+- Developers can instead use their own Claude subscription for Claude Code and their own ChatGPT subscription for Codex in their own remote chats. They sign in from the app on a machine of their own, in their own browser, with the harness's own login, run in the image of the project Environment the sign-in is for so the CLI that signs in is the one their chats run (the server's worker image needs neither CLI), and a stopped machine starts for the sign-in. The sign-in stays on that machine: Work never copies or forwards it, model traffic goes straight to the provider, and a machine holds one person's sign-ins only. The machine has to persist, and whether that use is allowed under the provider's terms is the operator's to decide.
 - Files such as `.env` that are never committed can reach a person's own chats too, in environments that allow it, on machines that isolate that person.
 
 ### Mobile and privacy
@@ -3198,6 +3200,44 @@ For developer and review agents use an isolating backend on workers:
 microsandbox, or the container backend under gVisor, which `auto` picks where
 they can run (see capacity below).
 
+Each workflow run has a sandbox of its own on the control plane's machine. A
+deployment's dependencies are installed there once per machine, by its first
+run, and every later run starts from that prepared copy without installing
+and without the registry (ADR 0365). How the copy is handed over depends on
+the server's sandbox backend, shown as the capability `deployments.prepared`:
+
+- **Local processes** (the default): each run's sandbox gets its own clone of
+  the prepared tree, so what a run writes under its project directory stays
+  its own. Where the data folder's filesystem has copy-on-write (APFS, Btrfs,
+  XFS with reflinks) the clone shares the tree's blocks; on ext4 it is a plain
+  copy of the installed tree for every run, in time and in disk while the run
+  lives (measured on ext4: about 15 ms for a 6 MB tree of a thousand files,
+  about half a second for 467 MB of 23,000 files).
+  The tree runs at another absolute path than it was installed at, so a
+  dependency whose install bakes its own path in will not find it. The
+  prepared trees are under `sandboxes/.prepared` in the data folder, and
+  that folder can be removed with an ordinary recursive remove.
+- **Containers** (gVisor, or runc without privileged containers): the copy is
+  a Docker volume mounted read only in every run's sandbox. Nothing is
+  copied, and no run can write it, whatever it runs as.
+- **Microsandbox**, and a container machine that runs privileged runc
+  containers (`WORK_CONTAINER_PRIVILEGED=1`): not offered. Each run installs
+  in its own sandbox, as before.
+
+The first run of a deployment on a machine makes two sandboxes: one installs
+and is removed once its copy is sealed, and the run starts in the second.
+First runs that arrive together prepare once and then start together. A
+preparation that fails leaves nothing, and the next run prepares again, as
+it does when the copy is gone after the machine's disk was replaced. A copy
+belongs to what its install ran on: when an image's tag moves to another
+image, or the server's Bun is upgraded, the next run prepares again. A
+deployment without a lockfile keeps the versions its install resolved for
+as long as its copy is used on that machine, so commit a lockfile. The server logs one line per
+start, `Deployment <id> started from this machine's prepared copy in 280 ms;
+its runtime started in 21 ms`, and the span `deployment_runtime.ensure`
+carries `catamorphic.deployment.start` (`prepared`, `copy`, `installed` or
+`runtime`).
+
 ## Keep agent code away from the control plane
 
 A company deployment should run agents on workers, not beside the control
@@ -3227,7 +3267,17 @@ Shared workers need sandbox isolation unless their host sets `trusted: true`.
 Only a machine for a single person can hold that person's harness sign-ins.
 When a chat idles past `idleReleaseMinutes`, Work saves its workspace and
 gives back the reservation. The next turn restores it. Closing a chat
-releases its workspace and key for good.
+releases its workspace and key for good. An Environment whose machines the
+plan stops when quiet (a desk per person) should set `idleReleaseMinutes:
+0`: its workspaces are then kept until the machine stops, and stop with it.
+
+A plan reads `quietSince` on each machine: since when nothing on it is in
+use, while it serves. It is null while a turn is queued or running in any
+of its chats, someone used a terminal, a preview or a workflow command there
+in the last two minutes, or a preparation runs. `holding.workspaces` counts
+its live workspaces and `holding.stopped` the stopped ones it keeps. Waiting
+work with `machine` set is a chat whose workspace a stopped machine keeps:
+only that machine takes it, so a plan resumes that machine.
 
 ### A machine plan
 
@@ -3269,7 +3319,26 @@ const machines = {
 ```
 
 Copy `machines-policies` for on-demand, per-person and per-chat-key
-policies with idle and retention limits. Choose `machines-ec2` or
+policies. Each owns its machines' lifecycle, so composing them never changes
+what another's machines do (ADR 0364):
+
+```ts
+plan: compose(
+  // A person's machine stops when quiet and is never destroyed for being
+  // stopped: their sign-ins, volumes and images stay on its disk.
+  onePerPerson({ prefix: "desk", role: { project, role: "engineer" }, stopWhenQuietMinutes: 60 }),
+  // A review machine stops when quiet and is destroyed after 3 stopped days.
+  onePerChatKey({ prefix: "pr", project, stopWhenQuietMinutes: 30, destroyStoppedAfterDays: 3 }),
+  replaceNeverEnrolled({ minutes: 20 }),
+)
+```
+
+A plan entry's `project` names the project that accounts for the machine:
+its events (`machine.stopped`, `machine.disk-low` and the rest) reach that
+project's workflows as well as the projects in `for`. `onePerPerson` with
+`role` sets it, so a project hears about its people's machines. Waiting work
+with `machine` set must run on that machine: the policies start it and make
+no other. Choose `machines-ec2` or
 `machines-hetzner` for cloud verbs, `machines-workflows` to call an admin
 project's enabled workflows, and `machines-install` for pinned Linux
 worker images and user data. The `@catamorphic/work-server/testing` contract
@@ -3349,11 +3418,20 @@ directory every replica mounts.
 With a machines hook, chats wait when eligible capacity is unavailable.
 The Environment's `waitMinutes` overrides `WORK_MACHINE_WAIT_MINUTES`
 (default 30 minutes). The chat shows when its machine is starting or
-resuming. Work stops or destroys a machine only after it has released
-its live work. A stop retains the worker's data directory, volumes and
-sign-ins. A missing worker becomes unreachable and then lost. Work
-retires its work and chats continue from their last save when capacity
-returns. The plan gets the loss facts and can keep the name to replace it.
+resuming. Work destroys a machine only after it has released its live
+work. When the plan wants a machine stopped, Work stops it once everything
+on it is quiet: each quiet workspace is saved to its chat's branch, its
+sandbox is stopped (never destroyed) and it keeps its reservation. While a
+turn, a terminal, a preview or setup is in use there, the stop waits and
+the machine's notice says so. A stop retains the worker's data directory,
+volumes, sign-ins and stopped workspaces. The next message, terminal,
+preview or workflow command for such a chat waits for that machine; the
+chat shows it resuming, and the turn continues in the same sandbox with no
+new checkout or setup. A stopped workspace is released when its chat
+closes, is archived or moves Environment, and retired when its machine is
+destroyed, reset for new owners or lost. A missing worker becomes
+unreachable and then lost. Work retires its work and chats continue from
+their last save when capacity returns. The plan gets the loss facts and can keep the name to replace it.
 A change of principals that would expose the previous owner's state
 waits for safe reset before the new owner can use it.
 
@@ -3608,6 +3686,25 @@ agent resource configuration file. For example, merge this into an ordinary
 }
 ```
 
+`resources` is what a workspace reserves on its machine. Its sandbox's
+ceiling is set where it is placed (ADR 0362): `requirements.limits`
+(`cpuMillis`, `memoryMb`, each at least its reservation) when the Environment
+or agent names them; otherwise, on a machine whose `for` names one owner (one
+person, one project, or one chat key), the machine's whole budget; otherwise
+the reservation. A ceiling never exceeds the machine's budget. So a person's
+own 8-CPU machine admits two chats that reserve 4 CPUs each, and either may use
+all 8 while the other is quiet. Shared machines keep each sandbox to its
+reservation unless an Environment names `limits`, which lets its sandboxes
+compete for what the machine has beyond their reservations. A member's own
+device keeps the reservation unless `limits` is set.
+
+```json
+"requirements": {
+  "resources": { "cpuMillis": 2000, "memoryMb": 4096 },
+  "limits": { "cpuMillis": 8000, "memoryMb": 16384 }
+}
+```
+
 Microsandbox enforces whole-core CPU limits (multiples of 1000 millicores),
 memory in MiB, and `storageMb` as the size of the VM's root disk, which holds
 the workspace. The container backend enforces CPU in any millicores and
@@ -3652,7 +3749,7 @@ Do not switch a machine's sandbox backend while it still owns workspaces.
 
 Member runners report their actual isolation and supported limits at registration;
 This machine remains local trust even when it uses a VM. Unsupported requirements
-are rejected before use, and requested limits travel with sandbox creation.
+are rejected before use, and the ceiling travels with sandbox creation.
 
 ### Disk
 
@@ -3668,7 +3765,7 @@ Work's own leftovers stay:
 ```dotenv
 WORK_DISK_FLOOR_MB=10240         # kept free on each filesystem; 0 keeps none
 WORK_DISK_CRITICAL_MB=1024       # workflow runs start down to this; 0 keeps none
-WORK_IMAGE_RETENTION_HOURS=24    # unused images and sandboxes' Docker data
+WORK_IMAGE_RETENTION_HOURS=24    # unused images, prepared deployments, sandboxes' Docker data
 ```
 
 Without `WORK_DISK_FLOOR_MB` the floor is 10% of the filesystem, at most 10
@@ -3706,7 +3803,13 @@ program commit it ran; a copy goes once no `exec` there used it for a day,
 none used it since the workspace's oldest active turn began (at most a week
 back), and none
 starting or running uses it, and each `exec`'s output files go once its
-result is recorded. Volumes and caches keep their own retention. A failed turn,
+result is recorded. A deployment's prepared copy goes the same way as an
+image: once no run's sandbox started from it for
+`WORK_IMAGE_RETENTION_HOURS` and none mounts it, along with whatever an
+interrupted preparation left; the next run of that deployment prepares it
+again. A copy is on the disk the machine measures and is not reserved, since
+its size is unknown before its install. Volumes and caches keep their own
+retention. A failed turn,
 run, `exec` or cache fill on a machine under its floor says so with the
 machine's numbers (the turn's error kind is `out_of_disk`, and its attempt's
 diagnostics keep the line); output that says `ENOSPC` gets the same
@@ -4134,7 +4237,17 @@ most (that person may hold both), so a shared machine runs Claude Code and
 Codex on keys whatever its isolation. The sign-in lives on that machine's
 disk, so the machine has to persist: a desk the host plan keeps for the member,
 or a hand-enrolled worker whose principals name only that person, not a
-machine the host plan destroys when idle. Whether a member's use of
+machine the host plan destroys when idle. `onePerPerson` from
+`machines-policies` stops a quiet desk and never destroys it for being
+stopped. A sign-in names the Environment it is made with (ADR 0363): on a
+machine whose sandboxes run images, the worker runs the login in a
+short-lived sandbox of that Environment's image, so the CLI that signs in is
+the one the chats run, and the worker image needs no `claude` or `codex`; on
+local processes the login runs the machine's own CLI. A sign-in begun while
+the member's machine is stopped is waiting work of kind `sign-in` with
+`machine` set to that machine, so a plan that starts a machine for work
+waiting for it (every `machines-policies` policy does) starts it; it waits
+10 minutes at most. Whether a member's use of
 their plan this way is allowed under the provider's terms remains the
 operator's responsibility. Personal files follow the isolation rule:
 microsandbox, gVisor containers, a worker whose principals name only that
@@ -4621,7 +4734,11 @@ Codex on **their own ChatGPT subscription** in their own chats, and bring
 files the repository never tracks (`.env`, `apps/api/.env.local`). A
 sign-in stays on the machine it was made on (ADRs 0199, 0213, 0342): the
 harness's own unmodified login runs on a machine of the member's own, into
-a home for them on that machine's disk. Work never reads, copies, uploads,
+a home for them on that machine's disk. The CLI that signs in is the one
+that runs the member's chats (ADR 0363): on a machine whose sandboxes run
+images (containers, microsandbox), the login runs inside a short-lived
+sandbox of the image of the Environment the sign-in is for, with that home
+mounted where chats mount it. Work never reads, copies, uploads,
 stores or forwards it; the machine reports only that the member is signed
 in (`sign-in:claude-code:<member id>`, `sign-in:codex:<member id>`).
 
@@ -4637,8 +4754,8 @@ where a platform hosts Claude Code, when the binary is unmodified with none
 of its authentication methods removed, disabled or restricted, each person
 authenticates with their own credentials and is billed directly, nobody
 pays for, resells or intermediates usage, and plan limits assume ordinary,
-individual usage. Work is built to those conditions: the machine's own
-`claude` runs its own login, the member finishes Anthropic's own browser
+individual usage. Work is built to those conditions: the unmodified
+`claude` that runs the member's chats runs its own login, the member finishes Anthropic's own browser
 flow themselves, and Claude Code talks to Anthropic directly. This is our
 reading of that page, not an approval by Anthropic. Enforcement is at
 Anthropic's discretion, and whether a given use is allowed under its terms
@@ -4672,12 +4789,33 @@ To allow sign-ins, an administrator needs both of these:
 
 1. An Environment that allows them:
    `"environments": { "mine": { "pool": { "owner": "ada" }, "workloads": ["agent"], "personalCredentials": true } }`.
-   The implicit `default` Environment does not.
+   The implicit `default` Environment does not. On a machine that runs
+   images, its `image` must have the harness's CLI, as it must for chats.
 2. A machine of the member's own, as above.
+
+**Who runs the login, and what the machine needs.**
+
+| Machine | The login runs | Needs |
+| --- | --- | --- |
+| Containers or microsandbox | in a sign-in sandbox of the Environment's image (no workspace, checkout, secrets or personal files; the Environment's network) | `claude` or `codex` in that image; the worker image needs neither |
+| Local processes (a single server with `WORK_PERSONAL_CREDENTIALS=accept`, or a process worker) | on the machine | `claude` or `codex` on the machine's `PATH` |
+
+With an `allowlist` egress, list the provider's hosts there (the egress
+list below) so both the login and the chats reach them. The sign-in
+sandbox goes when the login ends, is cancelled or expires. A sign-in made
+with one Environment's image is used by chats in every Environment on that
+machine; the app shows which Environment made it.
 
 **Members sign in from the app.** In the Work app, a connected project's
 Remote environment lists the member's own machines under Sign-ins, with a
-row for each harness. A pending, denied, cancelled, expired or failed login
+row for each harness. A sign-in names the project Environment it is made
+with: the only one that allows personal credentials and runs on that
+machine, or the one the member chooses there. On a machine that is stopped
+(ADR 0350), **Sign in** stays available: the app shows "Starting your
+machine", the server records the sign-in as waiting work for exactly that
+machine (kind `sign-in`) so the host's plan starts it, and the sign-in
+continues once the machine serves. A sign-in nobody continues stops
+counting after 10 minutes. A pending, denied, cancelled, expired or failed login
 never replaces the member's sign-in, and a machine that restarts forgets
 pending logins. **Sign out** deletes that harness's home from that machine.
 
@@ -4686,7 +4824,7 @@ pending logins. **Sign out** deletes that harness's home from that machine.
   their own browser, signs in to Claude there, and pastes the code the page
   gives them into the app, which the machine hands to the login. The code
   travels sealed to the machine (ADR 0207) and is never logged, stored or
-  shown again. The machine needs `claude` on its `PATH`.
+  shown again.
 - **Sign in to Codex** makes the machine run `codex login --device-auth`.
   The app shows Codex's link and one-time code, and the member enters the
   code in their own browser and approves. Device-code sign-in must be on
@@ -4712,8 +4850,9 @@ same. It runs `claude auth login` with `CLAUDE_CONFIG_DIR`, or `codex login
 --device-auth` with `CODEX_HOME`, at
 `<WORK_DATA_DIR>/sign-ins/<harness>/<member id>`; login arguments after
 `--` replace the default ones, so every sign-in method the CLI has stays
-available. Claude Code is the machine's own `claude`; Codex is the
-machine's own `codex` or the one the image carries. `<member id>` is the
+available. A terminal sign-in always runs the machine's own `claude` or
+`codex` on its `PATH`, so on a worker image without them, sign in from the
+app instead. `<member id>` is the
 member's Work user id (`GET /api/me` as them). A running worker reports a
 new or removed sign-in within seconds; the server's own machine does too.
 Claude Code on macOS keeps its sign-in in the Keychain rather than its
@@ -4769,8 +4908,9 @@ What the machines need:
 - Egress to the providers: `api.anthropic.com`, `claude.ai`, `claude.com`,
   `platform.claude.com` and `console.anthropic.com` for Claude Code;
   `chatgpt.com` and `api.openai.com` (and `auth.openai.com`) for Codex. With
-  `network.egress: "allowlist"`, list them. The machine itself needs the
-  same hosts for the login.
+  `network.egress: "allowlist"`, list them. The login reaches the same
+  hosts: from its sign-in sandbox on a machine that runs images, from the
+  machine itself otherwise.
 
 ## Limits
 
@@ -5312,9 +5452,12 @@ For dedicated machines, use `onePerChatKey` from `machines-policies` with
 one checkout per open pull request, label the workers `pool=review`, and
 scope them to the project's review chat keys. Its `spares` option with
 `prepareSpares` keeps prepared machines for pull requests not opened yet. A shared pool can use
-`onDemand` with a maximum and the project's principal. Choose an idle policy
-that stops the machines to preserve their disk, or destroys them after
-draining. Use `machines-ec2` or `machines-hetzner` for the platform verbs
+`onDemand` with a maximum and the project's principal. Each policy owns its
+machines' lifecycle: `onePerChatKey({ stopWhenQuietMinutes: 30,
+destroyStoppedAfterDays: 3 })` stops a quiet review machine, keeping its
+disk, and destroys it after three stopped days; `onDemand` drops one quiet
+for its `idleMinutes`. Neither reaches people's own machines planned beside
+them. Use `machines-ec2` or `machines-hetzner` for the platform verbs
 and `machines-install` with `sandbox: "container"` for the worker image.
 See [the machine plan](cluster-deployment.md#a-machine-plan).
 
@@ -7558,6 +7701,25 @@ enforces egress with a deny-by-default network policy.
 `docker: { socketPath }`: a per-sandbox filtering endpoint that labels,
 confines, and removes what the sandbox starts. It cannot enforce egress
 unless the host sets `acceptUnenforcedEgress` knowingly.
+
+**Prepared deployments (ADR 0365).** A workflow run on a worker-node
+Allocation has a sandbox of its own. Where the machine's provider lists
+`deployments.prepared`, the deployment is installed once per machine and
+every run's sandbox starts from that copy. The contract is three pieces of
+`SandboxProvider`: `createSandbox({ preparedDeployment: { key, path, mode } })`
+(`prepare` gives one sandbox an empty directory to install into; `start`
+gives a sandbox the sealed copy at the same path, and its handle says
+`absent` when the machine holds none), `preparedDeployments.seal` (ends the
+preparing sandbox and fixes what it installed, whole or not at all), and
+`preparedDeployments.has` / `remove`. Nothing a sandbox does at `path` may
+reach the copy: the container backend mounts a volume read only, and
+`LocalProcessSandboxProvider` gives each sandbox its own clone of the tree.
+A provider that cannot keep that promise omits the capability, and each run
+installs in its own sandbox: `MicrosandboxSandboxProvider`,
+`CloudflareSandboxProvider`, a container machine that runs privileged runc
+containers, and any machine driven through a queue. A custom provider's
+`disk.clean` removes the copies nothing started from for its grace. Runs on
+a static binding share one runtime, which installs once, and do not use it.
 
 ### Managed workspace resources
 
