@@ -1,4 +1,5 @@
 """Validate the static Pages artifact without network or package dependencies."""
+import json
 import re
 from html.parser import HTMLParser
 from pathlib import Path
@@ -15,6 +16,7 @@ class Page(HTMLParser):
         self.path = path
         self.ids = set()
         self.references = []
+        self.download = None
         self.idrefs = []
         self.title = ""
         self.in_title = False
@@ -25,6 +27,8 @@ class Page(HTMLParser):
 
     def handle_starttag(self, tag, attributes):
         attrs = dict(attributes)
+        if tag == "a" and attrs.get("id") == "desktop-download":
+            self.download = attrs.get("href")
         if "id" in attrs:
             assert attrs["id"] not in self.ids, f"{self.path}: duplicate ID {attrs['id']}"
             self.ids.add(attrs["id"])
@@ -103,4 +107,19 @@ for name in ("llms.txt", "llms-full.txt"):
         assert target.is_file(), f"{name}: {url} does not exist on the site"
         guide_count += 1
 assert "/llms.txt" in (SITE / "index.html").read_text(encoding="utf-8"), "index.html must link /llms.txt"
+# The static button must work without a feed request or GitHub access.
+home = SITE / "index.html"
+download = pages[home].download
+assert download and re.fullmatch(
+    r"https://downloads\.(?:opencx\.work|work\.software)/desktop/(?:preview|stable)/Work-arm64\.dmg",
+    download,
+), "The Mac download must use the public channel DMG"
+metadata = re.search(r'<script type="application/ld\+json">(.*?)</script>', home.read_text(), re.S)
+assert metadata and json.loads(metadata[1])["downloadUrl"] == download, "Stale structured download URL"
+for guide in ("llms.txt", "llms-full.txt"):
+    assert download in (SITE / guide).read_text(), f"{guide}: missing current download"
+for path in [*pages, SITE / "llms.txt", SITE / "llms-full.txt"]:
+    assert "github.com/opencx-labs/catamorphic" not in unquote(path.read_text()), (
+        f"{path}: public content requires private source access"
+    )
 print(f"Validated {len(pages)} pages, {link_count} local references, {guide_count} guide URLs, ARIA targets, sitemap, and domain.")
